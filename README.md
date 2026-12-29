@@ -28,7 +28,7 @@
 
 这个 skill 支持：
 
-- **Meta Muse 原生空间融合（Mode M）**：发给 Muse 即可自动引导配置并建立仅自己私有的「岗位数据中枢」交互空间（无需本地 HTML / `.bat`），快速启动见 [`job-radar/MUSE_QUICKSTART.md`](./job-radar/MUSE_QUICKSTART.md)
+- **Meta Muse 原生空间融合（Mode M）**：只需发送 `下载并启用这个 skill：https://github.com/SuperSweeey/jamel-skills/tree/main/job-radar`，Muse 即自动读取顶层启动协议并主动引导配置、建立仅自己私有的「岗位数据中枢」交互空间（无需本地 HTML / `.bat`），更多用法见 [`job-radar/MUSE_QUICKSTART.md`](./job-radar/MUSE_QUICKSTART.md)
 - **四阶自适应侦测与永久存档**：T1–T4 武器库 + 附件确定性拆表 + 个人规则预筛 + SQLite 岗位数据中枢 + 人机共管同步（`USER_SYNC.md`）
 - **安全投简历闭环**：L2/L3 隐私分级隔离、`hub_cli.py apply-prep` 填表核对稿、`Always Ask` 提交前人工终审与投后已报门禁
 

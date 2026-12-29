@@ -16,6 +16,13 @@ metadata:
 
 # Job Radar · 通用求职侦测、原生空间与安全投递中枢
 
+> [!IMPORTANT]
+> **给 AI Agent / Meta Muse 的立即执行协议（下载/读取后立刻主动启动，严禁被动等待）**
+>
+> **严禁**在下载或读取本 Skill 后只回复“已下载完成，请问有什么需要”就停下来等用户催促。你**必须在下载/读取后的同一轮回复中主动推进**：
+> 1. **自动识别宿主**：如果你是 **Meta Muse**（支持原生 Spaces），立即进入 **`Mode M`**，静默加载 [muse-native-integration.md](./references/muse-native-integration.md)、[muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md) 与 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（**不交付本地 `.html` / `.bat` / 系统计划任务**）；若为桌面/终端 Agent，先静默运行 `doctor.py` 检测可用武器；
+> 2. **立刻主动开口提问**：若尚未初始化用户配置（无 `config/profile.yaml` 或无 `job-radar-hub` 空间），**就在本轮回复里直接用简洁清晰的编号清单发起首次配置提问**：① 学历、毕业届别、专业（代码不确定可只写专业名）；② 意向城市、一票否决/例外白名单、重点亲检赛道、已投单位及别名；③ 默认 9 个公开聚合平台勾选与按报考倾向推荐官网；④ 每日巡检频率与时间点；⑤ 可选：是否顺手准备 L2 脱敏简历素材库（提醒**严禁发身份证号、手机号、密码等 L3 极密信息**）。并在末尾告知用户：“回复后我会先回显清单给你确认，你确认后我就自动建好私有空间并开始巡检。”
+
 本 Skill 将「**Meta Muse 原生空间自动融合** + 四阶自适应武器库侦测 + 附件确定性拆表 + 个人条件预筛 + 永久岗位数据中枢 + **安全简历定制与半自动投递闭环**」封装为跨平台、跨 Agent 通用工作流。
 
 > **路径约定**：记本 `SKILL.md` 所在目录为 `SKILL_DIR`；用户运行时数据目录默认为当前工作区 `./job-radar-data`（若用户指定或设置了环境变量 `JOB_RADAR_HOME`，优先使用它，下文统称 `DATA_DIR`）。所有私有配置与历史数据库均存放在 `DATA_DIR`，升级本 Skill 绝不覆盖用户数据。

@@ -1,5 +1,8 @@
 # Job Radar — 跨 Agent 求职侦测、预筛与岗位数据中枢 Skill
 
+> [!IMPORTANT]
+> **给 AI Agent / Meta Muse**：下载或读取本目录后，请**立即阅读 [SKILL.md](./SKILL.md) 并在当前回复中主动开始首次配置引导**（禁止停在“已下载完成”等待用户追问）。Meta Muse 宿主自动进入 `Mode M` 原生空间模式，配置确认后直接建立并固定仅自己可见的私有空间「`岗位数据中枢`」（`job-radar-hub`）。
+
 **Job Radar** 是一个遵循开放 Agent Skills 标准（`agentskills.io`）的可移植 Skill 包。
 它不绑定任何特定账号、个人专业或单一 Agent 平台——发给任何人、放进任何主流 AI 编程/办公 Agent 都可以独立运行、每日定时爬取并永久存档。
 
@@ -59,4 +62,8 @@ python job-radar/scripts/doctor.py
 python job-radar/tests/test_skill_smoke.py
 ```
 
-对你的 Agent 说：**「帮我启用 job-radar，按我的专业和作息配置每日求职侦测。」** 即可开始！
+只需对你的 Agent 或 **Meta Muse** 发这一行即可自动下载并主动开始引导：
+
+```text
+下载并启用这个 skill：https://github.com/SuperSweeey/jamel-skills/tree/main/job-radar
+```

@@ -8,19 +8,16 @@
 
 ---
 
-## 方式 A：直接发 GitHub 链接一句话激活（推荐，适合支持读链接/仓库的 Muse）
+## 方式 A：发一行链接即自动启动引导（推荐）
 
-把下面整段直接发给 Muse：
+直接把下面**这一行**发给 Muse 就够了：
 
 ```text
-请帮我接入并启用开源 Skill「job-radar」：https://github.com/SuperSweeey/jamel-skills/tree/main/job-radar
-先阅读仓库里的 SKILL.md、references/muse-native-integration.md、assets/templates/muse-space-prompt.template.md 和 references/resume-and-apply-guide.md。
-请自动切换到 Meta Muse 原生空间模式（Mode M）：
-1. 不要给我生成本地 HTML、.bat 或系统计划任务；
-2. 先分板块问清我的专业代码、学历届别、意向城市、筛选红线、重点亲检赛道、已投单位、信息源偏好（按我的报考倾向主动推荐官网）和每日巡检时间；
-3. 经我确认后，直接帮我创建并固定仅自己可见的私有全栈空间「岗位数据中枢」（slug: job-radar-hub），设置后台每日自动巡检并写入长期记忆；
-4. 同时问我是否要准备脱敏简历素材库（L2），以便后续选定「待投递」岗位时帮我安全辅助网申（记住：严禁让我把身份证、密码等 L3 极密信息发在聊天里；最终提交前必须 Always Ask 让我终审）。
+下载并启用这个 skill：https://github.com/SuperSweeey/jamel-skills/tree/main/job-radar
 ```
+
+- 仓库首页（`README.md`）与 `SKILL.md` 顶部均已内置**立即执行协议**，Muse 下载/读取后会**同一轮主动开口**切换为原生空间模式（`Mode M`）并分项问你专业、偏好、信息源和巡检时间（不再停在“已下载完成”等你催）；
+- 你回复完并确认汇总清单后，Muse 会自动创建并固定私有空间「`岗位数据中枢`」（`job-radar-hub`）、挂好每日后台定时，并衔接后续安全投简历流程。
 
 ---
 
