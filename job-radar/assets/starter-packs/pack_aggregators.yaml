@@ -1,0 +1,98 @@
+# 通用求职信息聚合平台初始包（Starter Pack: Aggregators）
+# 说明：仅收录公开求职信息聚合平台，不含任何垂直行业或个人私有站点。
+# 用户可随时启用/停用，或通过自然语言/CLI 添加自己的目标企业官网、高校就业网、RSS 或社媒搜词。
+
+pack_id: pack_aggregators
+pack_name: 通用求职信息聚合平台包
+description: 覆盖国央企校招、人社部事业单位、全国高校就业网与综合校招汇总平台
+
+sources:
+  - source_key: src_agg_iguopin
+    name: 国聘网校招公告
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.iguopin.com/notice?type=campus"
+    preferred_weapons: ["T1", "T3", "T4"]
+    active: true
+    note: 央国企校招核心聚合平台；若遇 JS 壳页或 WAF 挑战自动升阶 T3 浏览器渲染
+
+  - source_key: src_agg_sydwgkzp
+    name: 人社部事业单位公开招聘服务平台
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.sydwgkzp.cn/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 中央及部委直属事业单位官方招聘发布与报名平台
+
+  - source_key: src_agg_ncss24365
+    name: 国家大学生就业服务平台 24365
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.ncss.cn/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 教育部全国高校毕业生就业服务平台
+
+  - source_key: src_agg_gongkaoleida
+    name: 公考雷达
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.gongkaoleida.com/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 公务员/事业单位/国企招录聚合入口；仅作线索，定性需溯源发布单位官方原文
+
+  - source_key: src_agg_deepaha
+    name: DeepAha 校招频道
+    platform: website
+    source_type: aggregator
+    priority_tier: top3
+    entry_url: "https://www.deepaha.com/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 校招与企业网申汇总站；作线索收集，定性回官方原文
+
+  - source_key: src_agg_smawiki
+    name: SMA-Wiki 校招汇总
+    platform: website
+    source_type: aggregator
+    priority_tier: top3
+    entry_url: "http://www.sma-wiki.com/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: HTTP-only 站点（请保留 http:// 勿强改 https://）；作企业校招线索汇总
+
+  - source_key: src_agg_fenbi
+    name: 粉笔官网（招考公告）
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.fenbi.com/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 覆盖国考/省考/事业单位/教师/银行/国企等招考公告与职位表汇总；仅作线索，定性须溯源官方原文
+
+  - source_key: src_agg_offcn
+    name: 中公教育官网（招考信息）
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.offcn.com/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 覆盖全国公职/银行/国企/教师等招考公告与选岗资讯更新；仅作线索，定性须溯源官方原文
+
+  - source_key: src_agg_huatu
+    name: 华图教育官网（招考公告）
+    platform: website
+    source_type: aggregator
+    priority_tier: top2
+    entry_url: "https://www.huatu.com/"
+    preferred_weapons: ["T1", "T3"]
+    active: true
+    note: 覆盖公务员/事业单位/教师/银行金融/医疗等招考资讯；仅作线索，定性须溯源官方原文

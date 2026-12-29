@@ -9,3 +9,8 @@ universal-transcriber/.mypy_cache/
 material-search-assistant/.env
 material-search-assistant/**/__pycache__/
 material-search-assistant/**/*.pyc
+job-radar/**/__pycache__/
+job-radar/**/*.pyc
+job-radar-data/
+**/private-local/
+**/*.db

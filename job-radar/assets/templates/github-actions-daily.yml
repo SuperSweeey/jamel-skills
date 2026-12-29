@@ -1,0 +1,54 @@
+# 可选：GitHub Actions 每日云端自动爬取模板（适合电脑不常开机的用户）
+# 使用方法：复制本文件到私有仓库的 `.github/workflows/daily-job-radar.yml`，并提交脱敏后的 `job-radar-data/config/`。
+# 红线：仅可存放公开求职规则（L1/L2 脱敏条件），严禁上传身份证号、手机号、密码、Cookie 等 L3 隐私！
+
+name: Job Radar Daily Crawl
+
+on:
+  schedule:
+    # UTC 02:00 与 09:00 = 北京时间 10:00 与 17:00
+    - cron: "0 2,9 * * *"
+  workflow_dispatch:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run privacy guard check before anything
+        run: |
+          python job-radar/scripts/privacy_guard.py scan job-radar-data/config
+
+      - name: Run T1/T2 crawl, verify & render dashboard
+        run: |
+          set +e
+          python job-radar/scripts/probe_runner.py --data-dir job-radar-data --shift auto
+          PRC=$?
+          python job-radar/scripts/verify_shift.py --data-dir job-radar-data --shift auto
+          VRC=$?
+          python job-radar/scripts/render_report.py --data-dir job-radar-data --shift auto
+          if [ "$PRC" -ne 0 ]; then exit "$PRC"; fi
+          if [ "$VRC" -ne 0 ]; then exit "$VRC"; fi
+
+      - name: Optional webhook notify (--url forces send regardless of enabled flag)
+        if: ${{ secrets.JOB_RADAR_WEBHOOK_URL != '' }}
+        env:
+          JOB_RADAR_WEBHOOK_URL: ${{ secrets.JOB_RADAR_WEBHOOK_URL }}
+        run: |
+          python job-radar/scripts/adapters/notify_webhook.py --data-dir job-radar-data --url "$JOB_RADAR_WEBHOOK_URL"
+
+      - name: Upload reports and dashboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: job-radar-reports
+          path: |
+            job-radar-data/reports/
+            job-radar-data/data/job_hub.db
+          retention-days: 30

@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "updated": "2026-11-27",
+  "purpose": "Job Radar 官方核验的 GitHub 开源工具清单：当用户或别的 Agent 缺乏浏览器、PDF 解析、OCR、公众号/小红书订阅或网页监控能力时，按此目录引导下载装配。",
+  "categories": {
+    "browser_mcp": "浏览器 MCP / 无头浏览器（解决 JS 渲染与无浏览器 Agent 补盲）",
+    "crawler_spa": "现代动态网页 / 反爬自适应爬虫（T2/T3 增强）",
+    "social_rss": "公众号 / 小红书 / 万能 RSS 自托管订阅器（T2 主力）",
+    "docs_ocr": "附件解析与扫描件 OCR 引擎（T1 伴随增强）",
+    "monitor_notify": "网页变动监控与多渠道通知（无常驻定时方案补充）"
+  },
+  "bundles": {
+    "lite": {
+      "title": "轻量增强包（30秒纯 pip 补全 PDF 与 OCR）",
+      "tool_ids": ["pdfplumber", "rapidocr"],
+      "description": "只装 2 个轻量 Python 包，立刻补全招聘 PDF 岗位表拆解与扫描件/长图 OCR 识别。"
+    },
+    "browser_python": {
+      "title": "无浏览器 CLI 补全包（Playwright + MarkItDown）",
+      "tool_ids": ["playwright_python", "pdfplumber", "rapidocr", "markitdown"],
+      "description": "适合默认没有浏览器的命令行 Agent，可直接驱动 scripts/adapters/tier3_playwright.py 消费 T3 队列。"
+    },
+    "browser_mcp": {
+      "title": "Agent 浏览器 MCP 挂载包（Playwright MCP / Chrome DevTools MCP）",
+      "tool_ids": ["playwright_mcp", "chrome_devtools_mcp", "vercel_agent_browser"],
+      "description": "适合支持 MCP 的 Claude Code / Cursor / Gemini CLI，挂载后可直接获得 T3/T4 浏览器能力。"
+    },
+    "ocr_docs": {
+      "title": "全格式附件与 OCR 套装",
+      "tool_ids": ["pdfplumber", "markitdown", "rapidocr"],
+      "description": "覆盖文字版 PDF、复杂排版文档转换与纯本地 ONNX 图片文字识别。"
+    },
+    "social_rss": {
+      "title": "全平台订阅自托管套装（公众号 + 小红书 + RSSHub）",
+      "tool_ids": ["we_mp_rss", "xhs_downloader", "rsshub"],
+      "description": "Docker/Python 本地自托管，直接与 weapons.yaml 的 T2 接口无缝对接。"
+    },
+    "monitor": {
+      "title": "独立网页监控与全渠道通知套装",
+      "tool_ids": ["changedetection_io", "apprise"],
+      "description": "无需自己写定时脚本即可盯防重点官网变化并推往 85+ 通知渠道。"
+    }
+  },
+  "tools": [
+    {
+      "id": "playwright_mcp",
+      "name": "Microsoft Playwright MCP",
+      "repo": "microsoft/playwright-mcp",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "category": "browser_mcp",
+      "tier": "T3",
+      "install_type": "npm",
+      "install_cmds": [
+        "npx @playwright/mcp@latest",
+        "claude mcp add playwright npx @playwright/mcp@latest"
+      ],
+      "pip_packages": [],
+      "integrates_with": "给无浏览器的 Claude Code / Cursor / Codex 挂载标准浏览器 MCP 工具",
+      "requires_login_or_consent": false,
+      "summary": "微软官方 Playwright MCP 服务端，无需自己写脚本即可让 Agent 具备结构化网页操作能力。"
+    },
+    {
+      "id": "chrome_devtools_mcp",
+      "name": "Chrome DevTools MCP",
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "category": "browser_mcp",
+      "tier": "T3/T4",
+      "install_type": "npm",
+      "install_cmds": [
+        "npx chrome-devtools-mcp@latest",
+        "claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest",
+        "gemini mcp add -s user chrome-devtools npx chrome-devtools-mcp@latest"
+      ],
+      "pip_packages": [],
+      "integrates_with": "挂载后可执行动态页面渲染、控制台/网络检查及经用户授权的本机 Chrome 调试",
+      "requires_login_or_consent": true,
+      "summary": "Chrome DevTools 官方 MCP，连接本机或无头 Chrome，兼顾调试与高兼容渲染。"
+    },
+    {
+      "id": "vercel_agent_browser",
+      "name": "Vercel Labs Agent Browser",
+      "repo": "vercel-labs/agent-browser",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "category": "browser_mcp",
+      "tier": "T3",
+      "install_type": "npm",
+      "install_cmds": [
+        "npm install -g agent-browser && agent-browser install",
+        "agent-browser mcp"
+      ],
+      "pip_packages": [],
+      "integrates_with": "提供面向 AI Agent 优化的命令行浏览器与 MCP 模式",
+      "requires_login_or_consent": false,
+      "summary": "专为 Agent 设计的轻量 CLI 浏览器，输出精简无障碍树节省上下文 Token。"
+    },
+    {
+      "id": "playwright_python",
+      "name": "Microsoft Playwright (Python)",
+      "repo": "microsoft/playwright-python",
+      "url": "https://github.com/microsoft/playwright-python",
+      "category": "browser_mcp",
+      "tier": "T3",
+      "install_type": "pip",
+      "install_cmds": [
+        "pip install playwright && playwright install chromium"
+      ],
+      "pip_packages": ["playwright"],
+      "post_install_cmds": ["playwright install chromium"],
+      "integrates_with": "直接解锁 scripts/adapters/tier3_playwright.py 消费 tier3 队列",
+      "requires_login_or_consent": false,
+      "summary": "Python 官方 Playwright 库，无内置浏览器时自动接管 JS 渲染网页。"
+    },
+    {
+      "id": "browser_use",
+      "name": "Browser Use",
+      "repo": "browser-use/browser-use",
+      "url": "https://github.com/browser-use/browser-use",
+      "category": "browser_mcp",
+      "tier": "T3",
+      "install_type": "pip",
+      "install_cmds": [
+        "pip install browser-use && playwright install chromium --with-deps"
+      ],
+      "pip_packages": ["browser-use"],
+      "post_install_cmds": ["playwright install chromium --with-deps"],
+      "integrates_with": "适合需要自主规划点击翻页的复杂招聘系统（需 Python 3.11+）",
+      "requires_login_or_consent": false,
+      "summary": "开源 AI 浏览器智能体库，让具备大模型能力的 Python 环境直接驱动浏览器。"
+    },
+    {
+      "id": "crawl4ai",
+      "name": "Crawl4AI",
+      "repo": "unclecode/crawl4ai",
+      "url": "https://github.com/unclecode/crawl4ai",
+      "category": "crawler_spa",
+      "tier": "T2/T3",
+      "install_type": "pip",
+      "install_cmds": [
+        "pip install crawl4ai && crawl4ai-setup",
+        "docker run -d -p 11235:11235 --name crawl4ai unclecode/crawl4ai:latest"
+      ],
+      "pip_packages": ["crawl4ai"],
+      "post_install_cmds": ["crawl4ai-setup"],
+      "integrates_with": "把复杂动态招聘页转为干净 Markdown 喂给 human_relay.py ingest-text",
+      "requires_login_or_consent": false,
+      "summary": "面向大模型的高星开源爬虫，内置异步浏览器渲染与智能正文 Markdown 抽取。"
+    },
+    {
+      "id": "scrapling",
+      "name": "Scrapling",
+      "repo": "D4Vinci/Scrapling",
+      "url": "https://github.com/D4Vinci/Scrapling",
+      "category": "crawler_spa",
+      "tier": "T2/T3",
+      "install_type": "pip",
+      "install_cmds": [
+        "pip install \"scrapling[fetchers]\" && scrapling install"
+      ],
+      "pip_packages": ["scrapling[fetchers]"],
+      "post_install_cmds": ["scrapling install"],
+      "integrates_with": "替代易失效的脆弱 CSS 选择器，支持自适应定位与可选 MCP（scrapling[ai]）",
+      "requires_login_or_consent": false,
+      "summary": "自适应网页采集框架，支持静态高速解析与浏览器渲染双模式。"
+    },
+    {
+      "id": "jina_reader",
+      "name": "Jina AI Reader",
+      "repo": "jina-ai/reader",
+      "url": "https://github.com/jina-ai/reader",
+      "category": "crawler_spa",
+      "tier": "T2",
+      "install_type": "docker",
+      "install_cmds": [
+        "git clone https://github.com/jina-ai/reader.git",
+        "# 或在 config/weapons.yaml 的 tiers.T2.public_reader_prefix 填入自建/公开只读端点（仅限 L1 公开页）"
+      ],
+      "pip_packages": [],
+      "integrates_with": "填入 weapons.yaml -> tiers.T2.public_reader_prefix 即可作为无浏览器 T2 降级读卡器",
+      "requires_login_or_consent": false,
+      "summary": "把任意公开网页转为干净 Markdown 与链接列表；严禁用于含个人隐私或登录态的页面。"
+    },
+    {
+      "id": "we_mp_rss",
+      "name": "WeRSS (we-mp-rss)",
+      "repo": "rachelos/we-mp-rss",
+      "url": "https://github.com/rachelos/we-mp-rss",
+      "category": "social_rss",
+      "tier": "T2",
+      "install_type": "docker",
+      "install_cmds": [
+        "docker run -d --name we-mp-rss -p 8001:8001 -v ./we-mp-rss-data:/app/data rachelos/we-mp-rss:latest",
+        "# 或源码运行：git clone https://github.com/rachelos/we-mp-rss.git && pip install -r requirements.txt && uvicorn web:app --port 8001"
+      ],
+      "pip_packages": [],
+      "integrates_with": "填入 weapons.yaml -> tiers.T2.we_mp_rss_base_url（如 http://127.0.0.1:8001）即可直读公众号 RSS 2.0",
+      "requires_login_or_consent": true,
+      "summary": "目前活跃维护的微信公众号 RSS 订阅助手（首次启用需人工扫码授权会话，须由用户自行决定开启）。"
+    },
+    {
+      "id": "xhs_downloader",
+      "name": "XHS-Downloader",
+      "repo": "JoeanAmier/XHS-Downloader",
+      "url": "https://github.com/JoeanAmier/XHS-Downloader",
+      "category": "social_rss",
+      "tier": "T2",
+      "install_type": "git",
+      "install_cmds": [
+        "git clone https://github.com/JoeanAmier/XHS-Downloader.git && cd XHS-Downloader && pip install -r requirements.txt && python main.py server",
+        "docker run -d -p 8000:8000 joeanamier/xhs-downloader python main.py server"
+      ],
+      "pip_packages": [],
+      "integrates_with": "将本地目录填入 weapons.yaml -> tiers.T2.xhs_downloader_path，用于免登录提取已知小红书分享链接正文",
+      "requires_login_or_consent": false,
+      "summary": "高活跃开源小红书作品信息与图文提取工具，支持 CLI 与 API Server 模式。"
+    },
+    {
+      "id": "rsshub",
+      "name": "RSSHub",
+      "repo": "DIYgod/RSSHub",
+      "url": "https://github.com/DIYgod/RSSHub",
+      "category": "social_rss",
+      "tier": "T2",
+      "install_type": "docker",
+      "install_cmds": [
+        "docker run -d --name rsshub -p 1200:1200 diygod/rsshub:latest"
+      ],
+      "pip_packages": [],
+      "integrates_with": "把各类资讯与招聘路由转为标准 RSS 地址，直接通过 hub_cli.py source add --platform rss 订阅",
+      "requires_login_or_consent": false,
+      "summary": "全球最大的开源 RSS 聚合路由网络，可一键自托管为任意平台生成标准 RSS。"
+    },
+    {
+      "id": "pdfplumber",
+      "name": "pdfplumber",
+      "repo": "jsvine/pdfplumber",
+      "url": "https://github.com/jsvine/pdfplumber",
+      "category": "docs_ocr",
+      "tier": "T1",
+      "install_type": "pip",
+      "install_cmds": ["pip install pdfplumber"],
+      "pip_packages": ["pdfplumber"],
+      "integrates_with": "安装后 scripts/attach_extract.py 自动启用高保真 PDF 文本与表格抽取",
+      "requires_login_or_consent": false,
+      "summary": "开源 PDF 文本与表格精准抽取库，解决政府/事业单位招聘公告 PDF 岗位表解析。"
+    },
+    {
+      "id": "markitdown",
+      "name": "Microsoft MarkItDown",
+      "repo": "microsoft/markitdown",
+      "url": "https://github.com/microsoft/markitdown",
+      "category": "docs_ocr",
+      "tier": "T1",
+      "install_type": "pip",
+      "install_cmds": ["pip install \"markitdown[all]\""],
+      "pip_packages": ["markitdown[all]"],
+      "integrates_with": "辅助转换复杂 Office/PDF/HTML 招聘资料为干净 Markdown 送 pre_screen.py",
+      "requires_login_or_consent": false,
+      "summary": "微软开源全格式文档转 Markdown 工具，适合为大模型喂入干净的招聘公告结构文本。"
+    },
+    {
+      "id": "rapidocr",
+      "name": "RapidOCR",
+      "repo": "RapidAI/RapidOCR",
+      "url": "https://github.com/RapidAI/RapidOCR",
+      "category": "docs_ocr",
+      "tier": "T1",
+      "install_type": "pip",
+      "install_cmds": ["pip install rapidocr onnxruntime"],
+      "pip_packages": ["rapidocr", "onnxruntime"],
+      "integrates_with": "解决 attach_extract.py 标为 needs_ocr 的扫描版 PDF 公告与社媒招聘长图识别",
+      "requires_login_or_consent": false,
+      "summary": "基于 ONNX Runtime 的轻量纯本地中文 OCR 工具，无显卡也可高速识别扫描件文字。"
+    },
+    {
+      "id": "changedetection_io",
+      "name": "changedetection.io",
+      "repo": "dgtlmoon/changedetection.io",
+      "url": "https://github.com/dgtlmoon/changedetection.io",
+      "category": "monitor_notify",
+      "tier": "T2/T3",
+      "install_type": "docker",
+      "install_cmds": [
+        "docker run -d --name changedetection -p 5000:5000 -v changedetection-data:/datastore dgtlmoon/changedetection.io"
+      ],
+      "pip_packages": [],
+      "integrates_with": "可自托管 24 小时盯防重点目标官网 DOM/文本变动并通过 Webhook 通知用户",
+      "requires_login_or_consent": false,
+      "summary": "开源高星网页变动监控平台，内置可视化对比与 85+ 通知渠道。"
+    },
+    {
+      "id": "apprise",
+      "name": "Apprise",
+      "repo": "caronc/apprise",
+      "url": "https://github.com/caronc/apprise",
+      "category": "monitor_notify",
+      "tier": "T1",
+      "install_type": "pip",
+      "install_cmds": ["pip install apprise"],
+      "pip_packages": ["apprise"],
+      "integrates_with": "统一把每日新增岗位提醒推送到邮件、Telegram、Discord、Slack 或自定义 Webhook",
+      "requires_login_or_consent": false,
+      "summary": "开源跨平台多渠道消息推送统一库，一行配置覆盖几乎全部常见通知工具。"
+    }
+  ],
+  "deprecated_warnings": [
+    {
+      "name": "WeWe RSS",
+      "reason": "项目已归档停止维护，请改用 rachelos/we-mp-rss。"
+    },
+    {
+      "name": "wechat-article-exporter",
+      "reason": "依赖的上游旧编辑器接口已下线停维，勿再部署。"
+    },
+    {
+      "name": "snscrape / twint",
+      "reason": "对 X/Twitter 免登录旧接口已全部失效，改用本 Skill 内置或标准 RSS 降级路线。"
+    },
+    {
+      "name": "依赖私人 Cookie 强爬/伪造签名的第三方社媒爬虫",
+      "reason": "存在账号封禁与隐私泄露风险，未经用户明确授权严禁擅自下载或启用。"
+    }
+  ]
+}

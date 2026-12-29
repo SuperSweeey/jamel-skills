@@ -1,0 +1,19 @@
+# Job Radar 每日定时班次标准指令模板（供支持原生定时的 Agent 使用）
+
+请执行 Job Radar 本班次岗位侦测与归档任务（数据目录：`{{DATA_DIR}}`，Skill 目录：`{{SKILL_DIR}}`）：
+
+1. 先读取实时摘要了解当前已报名单位与近期待决策状态：
+   `python "{{SKILL_DIR}}/scripts/hub_cli.py" --data-dir "{{DATA_DIR}}" brief`
+2. 运行 Tier 1/Tier 2 并发侦测与附件确定性预筛（请根据当前时间段替换 `--shift`，如 `am` / `pm` / `night`）：
+   `python "{{SKILL_DIR}}/scripts/probe_runner.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
+3. 若产出目录 `{{DATA_DIR}}/reports/queues/` 存在未闭环的 `tier3-*.json` 或 `tier4-*.json`：
+   - 按照 `SKILL.md` §0 与 `references/agent-capability-fallback.md` 调用当前宿主允许的浏览器工具补抓队列链接（严禁在非隔离目录落盘下载，用完关闭标签页）；
+   - 将结果写入临时 JSON 并回填：
+     `python "{{SKILL_DIR}}/scripts/probe_runner.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}} --ingest-queue <result.json>`
+   - 若当前宿主无浏览器工具或未授权 T4，必须调用规范收口命令写入终态（`blocked_no_browser` / `disabled`）并生成待人工复核清单，严禁悬空或假装已扫：
+     `python "{{SKILL_DIR}}/scripts/human_relay.py" --data-dir "{{DATA_DIR}}" close-pending --shift {{SHIFT}}`
+4. 执行班次清队硬校验（退出码非 0 严禁宣称成功）：
+   `python "{{SKILL_DIR}}/scripts/verify_shift.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
+5. 生成本班次巡检摘要与最新全交互静态看板 `reports/dashboard.html`：
+   `python "{{SKILL_DIR}}/scripts/render_report.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
+6. 向用户交付简洁的每日巡检摘要（包含当日采集指标、岗位状态分布与待决策队列），并附上全交互静态看板路径 `{{DATA_DIR}}/reports/dashboard.html`（以及交互空间启动命令 `python "{{SKILL_DIR}}/scripts/hub_cli.py" --data-dir "{{DATA_DIR}}" serve`）。

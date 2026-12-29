@@ -1,0 +1,63 @@
+# Job Radar 四阶武器库与反风控配置
+# 提示：运行 `python scripts/doctor.py` 可查看当前环境实际可用的武器阶次。
+
+weapons_version: 1
+
+tiers:
+  T1:
+    enabled: true
+    name: "纯程序直连 / RSS / 确定性附件拆表"
+    concurrency: 12
+    timeout_sec: 8
+    max_attachment_mb: 20
+    legacy_tls_retry: true
+
+  T2:
+    enabled: true
+    name: "开源订阅器 / 搜索引擎 / 免登录高鲜度源"
+    # 微信公众号自托管订阅服务（可选：如已部署 we-mp-rss，填入本地服务地址即可直读 RSS）
+    we_mp_rss_base_url: ""
+    # 小红书免登录单帖正文提取工具路径（可选：如本地安装 XHS-Downloader）
+    xhs_downloader_path: ""
+    # 允许 Agent 调用内置 WebSearch / 搜索引擎作为线索反查补充
+    allow_search_engine_fallback: true
+    # 可选 L1 公开网页渲染代理前缀（默认留空关闭！仅限脱敏公开招聘页，严禁拼接任何个人参数或 Cookie）
+    public_reader_prefix: ""
+
+  T3:
+    enabled: true
+    name: "无头浏览器 / Agent 浏览器渲染（解决 JS 壳、分页、动态加载）"
+    # auto: 自动使用当前 Agent 自带浏览器工具或本地 Playwright；false: 仅跑 T1/T2
+    mode: "auto"
+    # 当宿主 Agent 无浏览器工具时如何收口：human_relay（生成待人工接力清单） | websearch_then_relay | skip
+    fallback_when_no_browser: "human_relay"
+    max_tabs_per_batch: 3
+    close_tabs_after_use: true
+
+  T4:
+    enabled: false
+    name: "本机已登录浏览器（强登录墙、社媒站内按最新搜词）"
+    # 默认关闭！仅在用户明确授权后开启，且必须遵守：
+    # 1) 严禁在本机浏览器直接触发文件下载（拿到直链交回 T1 云端/脚本下载）
+    # 2) 仅开独立工作标签页，用完立即全关清零
+    # 3) 设备离线/未授权时记录 device_offline 并优雅降级回 T1-T3
+    allow_local_download: false
+    require_user_consent_note: "需用户明确开启 T4 才可调用本机已登录浏览器"
+
+routing:
+  # 同一源连续 N 个班次在低阶失败后，下一班自动从更高一阶起步
+  consecutive_fail_escalate_threshold: 2
+  # 网络层连续超时/断开的坏站在白天班次降频（仅深夜/兜底班复测）
+  downfreq_bad_network_in_daytime: true
+  # 公众号/订阅源鲜度水位滞后阈值（小时）：超过则标 stale_suspect 升阶复核
+  stale_watermark_hours: 48
+
+ad_filter_keywords:
+  - "私信领资料"
+  - "评论区扣1"
+  - "扣1领取"
+  - "付费内推"
+  - "保过班"
+  - "培训班广告"
+  - "加微领真题"
+  - "扫码进群领岗位"

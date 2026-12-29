@@ -1,0 +1,288 @@
+# Job Radar 分赛道主动推荐官网库（Track-Based Source Recommendations）
+# 用途：初始化或调整报考倾向时，Agent 根据用户意向行业/赛道与目标城市，
+#       调用 `hub_cli.py source recommend --tracks ... --cities ...` 主动推荐对应官方招聘网址，
+#       并按 proactive_search_templates 主动联网发现当地/细分官网，经用户逐条确认后才写入配置并启动爬取。
+
+version: 1
+updated: "2026-12-28"
+
+tracks:
+  - track_id: bank_finance
+    label: "银行与金融"
+    match_keywords: ["银行", "金融", "农信社", "城商行", "农商行", "券商", "证券", "基金", "保险", "四大行", "六大行", "央行", "政策性银行", "银行科技"]
+    verified_sites:
+      - source_key: src_rec_icbc
+        name: 中国工商银行人才招聘官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://job.icbc.com.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 工行总行、境内分行及直属机构官方校招/社招网申平台
+      - source_key: src_rec_abchina
+        name: 中国农业银行人才招聘官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://career.abchina.com.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 农行官方校园招聘与社会招聘网申入口
+      - source_key: src_rec_boc
+        name: 中国银行官方网站（人才招聘）
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://www.boc.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 从官网「人才招聘」栏目进入全球校园招聘与公告列表
+      - source_key: src_rec_ccb
+        name: 中国建设银行人才招聘官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://job.ccb.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 建行总行、分行及子公司官方校园招聘专区
+      - source_key: src_rec_bankcomm
+        name: 交通银行官方招聘网站
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://job.bankcomm.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 交行官方唯一网申渠道
+      - source_key: src_rec_psbc
+        name: 中国邮政储蓄银行官网（人才招聘）
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://www.psbc.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 邮储总行及各省分行人才招聘公告入口
+      - source_key: src_rec_cmb
+        name: 招商银行官方招聘网站
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://career.cmbchina.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 招行一网通官方校园/社会招聘平台
+      - source_key: src_rec_pbc
+        name: 中国人民银行官网（政务公告/招聘）
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://www.pbc.gov.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 央行分支机构与直属事业单位招聘公告官方发布源
+    proactive_search_templates:
+      - "{city} 城商行 农商行 校园招聘 官网"
+      - "{city} 农信社 农商银行 招聘公告"
+      - "国家开发银行 中国进出口银行 中国农业发展银行 校园招聘 官网"
+      - "{city} 券商 银行科技子公司 校园招聘"
+
+  - track_id: civil_public
+    label: "考公 / 选调 / 事业单位"
+    match_keywords: ["考公", "公务员", "国考", "省考", "选调", "事业单位", "体制内", "编制", "公职", "三支一扶"]
+    verified_sites:
+      - source_key: src_rec_scs
+        name: 国家公务员局官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "http://www.scs.gov.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 国考招录公告、职位表与考试专题权威入口
+      - source_key: src_agg_sydwgkzp
+        name: 人社部事业单位公开招聘服务平台
+        platform: website
+        source_type: aggregator
+        priority_tier: top1
+        entry_url: "https://www.sydwgkzp.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 中央及部委直属事业单位官方招聘发布与报名平台
+      - source_key: src_agg_fenbi
+        name: 粉笔官网（招考公告）
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.fenbi.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 招考公告更新及时；仅作线索，定性须溯源官方原文
+      - source_key: src_agg_offcn
+        name: 中公教育官网（招考信息）
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.offcn.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 全国公职招考公告聚合；仅作线索，定性须溯源官方原文
+      - source_key: src_agg_huatu
+        name: 华图教育官网（招考公告）
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.huatu.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 公考/事业单位招考汇总；仅作线索，定性须溯源官方原文
+    proactive_search_templates:
+      - "{city} 人事考试网 公开招聘 公告"
+      - "{city} 人力资源和社会保障厅 事业单位 招聘"
+      - "{city} 选调生 招录公告 官网"
+
+  - track_id: soe_energy
+    label: "央国企 / 电网能源"
+    match_keywords: ["国企", "央企", "国央企", "电网", "能源", "电力", "石油", "石化", "烟草", "运营商", "军工", "铁路", "航发", "建筑"]
+    verified_sites:
+      - source_key: src_rec_sgcc
+        name: 国家电网人力资源招聘平台
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://zhaopin.sgcc.com.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 国家电网唯一官方招聘平台
+      - source_key: src_rec_csg
+        name: 南方电网员工招聘系统
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://zhaopin.csg.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 南方电网官方校园招聘与公告入口
+      - source_key: src_rec_cnpc
+        name: 中国石油高校毕业生招聘平台
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://zhaopin.cnpc.com.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 中石油官方校招平台
+      - source_key: src_rec_sinopec
+        name: 中国石化招聘网站
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "http://job.sinopec.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 中石化官方招聘网（HTTP 入口）
+      - source_key: src_agg_iguopin
+        name: 国聘网校招公告
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.iguopin.com/notice?type=campus"
+        preferred_weapons: ["T1", "T3", "T4"]
+        note: 央国企校招核心聚合平台
+    proactive_search_templates:
+      - "{city} 中国烟草 招聘公告 官网"
+      - "{city} 中国移动 中国电信 中国联通 校园招聘 官网"
+      - "{city} 省属国企 国资委 公开招聘"
+
+  - track_id: tech_internet
+    label: "互联网 / AI / 科技"
+    match_keywords: ["互联网", "科技", "AI", "算法", "软件", "开发", "前端", "后端", "大模型", "数据", "芯片", "半导体", "产品经理"]
+    verified_sites:
+      - source_key: src_agg_deepaha
+        name: DeepAha 校招频道
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.deepaha.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 校招与企业网申汇总线索
+    proactive_search_templates:
+      - "{city} 互联网大厂 AI 实验室 校园招聘 官网"
+      - "牛客 校招 2027 {city} 研发 算法"
+      - "国企科技子公司 银行软件中心 校园招聘 官网"
+
+  - track_id: academia_research
+    label: "高校 / 科研院所 / 教师"
+    match_keywords: ["高校", "大学", "辅导员", "教师", "教编", "编制教师", "科研", "研究院", "研究所", "实验室", "博士后", "行政岗"]
+    verified_sites:
+      - source_key: src_rec_gaoxiaojob
+        name: 高校人才网
+        platform: website
+        source_type: aggregator
+        priority_tier: top1
+        entry_url: "https://www.gaoxiaojob.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 全国高校、科研院所及公立医院高层次/行政招聘汇总平台
+    proactive_search_templates:
+      - "{city} 高校 人事处 招聘公告 辅导员 行政"
+      - "{city} 科研院所 实验室 公开招聘 官网"
+      - "{city} 教育局 教师招聘 编制 公告"
+
+  - track_id: healthcare
+    label: "医疗卫生 / 医药"
+    match_keywords: ["医疗", "医院", "卫生", "卫健", "医学", "护理", "药学", "临床", "公卫", "疾控"]
+    verified_sites:
+      - source_key: src_rec_gaoxiaojob
+        name: 高校人才网
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.gaoxiaojob.com/"
+        preferred_weapons: ["T1", "T3"]
+        note: 涵盖全国多地医院与医学院校人才招聘
+    proactive_search_templates:
+      - "{city} 卫健委 公开招聘 医疗卫生 公告"
+      - "{city} 三甲医院 人才招聘 官网"
+      - "{city} 疾控中心 招聘公告"
+
+  - track_id: legal_judicial
+    label: "法务 / 政法 / 律所"
+    match_keywords: ["法务", "法律", "法学", "律师", "律所", "法院", "检察院", "司法", "合规"]
+    verified_sites:
+      - source_key: src_rec_court
+        name: 最高人民法院官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://www.court.gov.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 最高法招录与司法系统权威公告入口
+      - source_key: src_rec_spp
+        name: 最高人民检察院官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://www.spp.gov.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 最高检及检察系统招录与新闻公告入口
+      - source_key: src_rec_moj
+        name: 司法部官网
+        platform: website
+        source_type: official_site
+        priority_tier: top1
+        entry_url: "https://www.moj.gov.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 司法行政与法考政策官方权威发布源
+      - source_key: src_agg_sydwgkzp
+        name: 人社部事业单位公开招聘服务平台
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.sydwgkzp.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 涵盖部委及直属单位法务/政法岗位
+    proactive_search_templates:
+      - "{city} 法院 检察院 书记员 公务员 招聘公告"
+      - "{city} 知名律所 企业法务 校园招聘 官网"
+      - "{city} 央国企 法务合规 校招 公告"
+
+  - track_id: finance_audit
+    label: "财会 / 审计 / 税务"
+    match_keywords: ["审计", "财务", "会计", "税务", "注会", "CPA", "四大"]
+    verified_sites:
+      - source_key: src_agg_sydwgkzp
+        name: 人社部事业单位公开招聘服务平台
+        platform: website
+        source_type: aggregator
+        priority_tier: top2
+        entry_url: "https://www.sydwgkzp.cn/"
+        preferred_weapons: ["T1", "T3"]
+        note: 涵盖部委及直属单位财务/审计岗位
+    proactive_search_templates:
+      - "{city} 会计师事务所 审计 校园招聘 官网"
+      - "{city} 央国企 财务 税务 校园招聘 公告"

@@ -1,0 +1,15 @@
+# 用户信息源清单（由初始化向导生成，支持用自然语言让 Agent 增删改，或直接编辑后运行同步）
+# 每条源在每次运行探针时会自动同步进 SQLite data/job_hub.db 的 sources 表。
+
+sources: []
+  # 自定义源示例（添加官网/RSS/搜词时可参照以下结构）：
+  # - source_key: src_custom_tsinghua
+  #   name: 清华大学就业信息网
+  #   platform: website                 # website | rss | wechat | xiaohongshu | douyin | x | feishu | other
+  #   source_type: official_site        # aggregator | official_site | rss_feed | blogger_account | search_keyword
+  #   priority_tier: top1               # top1 | top2 | top3
+  #   entry_url: "https://career.tsinghua.edu.cn/"
+  #   search_query: ""
+  #   preferred_weapons: ["T1", "T3"]
+  #   active: true
+  #   note: "高校就业网直采"

@@ -1,0 +1,53 @@
+# Job Radar 脱敏简历与网申素材模板（L2 专用）
+# 警告：本文件会被 privacy_guard.py 扫描校验！
+# 严禁填入真实姓名、18位身份证号、手机号、个人邮箱、家庭住址、网申密码或 Cookie 等 L3 极密信息。
+# L3 极密字段请在网申现场手动输入，或在 Meta Muse 中使用 Secure Credentials Store / Take control of the browser 完成。
+
+schema_version: 1
+
+basics_l2:
+  display_alias: ""           # 脱敏称呼（如：候选人A / 小林）
+  target_roles: []            # 目标岗位方向（如：["后端研发工程师", "数据分析师"]）
+  target_cities: []           # 意向工作城市
+  available_date: ""          # 最早到岗时间（如：2027-07 或 随时到岗）
+  salary_expectation: ""      # 期望薪资区间（如：面议）
+  work_authorization: ""      # 工作身份说明（如：2027届应届毕业生）
+
+education:
+  - school_tier: ""           # 学校层次（如：双一流高校 / 本科院校）
+    degree: ""                # 学历学位（如：硕士研究生）
+    major: ""                 # 专业名称
+    start_ym: ""              # 入学年月（YYYY-MM）
+    end_ym: ""                # 毕业年月（YYYY-MM）
+    gpa_or_rank: ""           # 成绩/排名（如：前 15%）
+    key_courses: ""           # 核心相关课程
+
+experiences:
+  - org_type: ""              # 单位类型（如：某互联网公司 / 某科研机构）
+    role: ""                  # 岗位角色
+    start_ym: ""              # 开始年月（YYYY-MM）
+    end_ym: ""                # 结束年月（YYYY-MM）
+    highlights: []            # STAR 量化要点（真实经历，严禁编造）
+
+projects:
+  - name: ""                  # 项目/课题名称
+    role: ""                  # 担任角色
+    period: ""                # 时间段
+    highlights: []            # 核心技术/方法与量化产出
+
+awards: []                    # 奖项与荣誉清单（如：["全国大学生建模竞赛二等奖"]）
+skills_and_certs: []          # 技能栈与证书（如：["Python", "SQL", "英语六级"]）
+
+self_intro: ""                # 通用自我评价（150-300字）
+
+open_questions:
+  career_plan: ""             # 3-5 年职业规划通用稿
+  why_this_org: ""            # 求职动机占位框架（投递前按单位 JD 定制）
+  strengths_and_growth: ""    # 个人优势与待提升点
+  proud_project: ""           # 最有成就感的一段经历/项目
+
+resume_files:
+  - version: "v1"
+    filename: ""              # 仅写文件名（如：简历-研发通用版.pdf），不要写本机绝对路径
+    focus: ""                 # 适用岗位方向说明
+    storage_hint: ""          # 存放提示（如：Muse 私密文件区 / 本地 private-local 目录）

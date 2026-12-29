@@ -9,6 +9,7 @@
 - `universal-transcriber`：面向多平台视频链接的下载、转录和分发工作流
 - `material-search-assistant`：按文案自动组织可剪辑素材包的工作流
 - `disk-cleaner`：基于 WizTree CSV 的安全磁盘清理与 Junction 迁移 Skill
+- `job-radar`：跨 Agent 求职侦测、Meta Muse 原生空间集成、数据中枢与安全投简历 Skill
 
 ## disk-cleaner
 
@@ -20,6 +21,16 @@
 - 只读 WizTree 导出的 CSV 做分析
 - 所有删除和迁移动作都要用户确认
 - 支持 Junction 迁移、校验和回滚
+
+## job-radar
+
+路径：[`job-radar/`](./job-radar)
+
+这个 skill 支持：
+
+- **Meta Muse 原生空间融合（Mode M）**：发给 Muse 即可自动引导配置并建立仅自己私有的「岗位数据中枢」交互空间（无需本地 HTML / `.bat`），快速启动见 [`job-radar/MUSE_QUICKSTART.md`](./job-radar/MUSE_QUICKSTART.md)
+- **四阶自适应侦测与永久存档**：T1–T4 武器库 + 附件确定性拆表 + 个人规则预筛 + SQLite 岗位数据中枢 + 人机共管同步（`USER_SYNC.md`）
+- **安全投简历闭环**：L2/L3 隐私分级隔离、`hub_cli.py apply-prep` 填表核对稿、`Always Ask` 提交前人工终审与投后已报门禁
 
 ## License
 

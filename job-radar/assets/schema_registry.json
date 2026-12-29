@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "name": "job-radar-portable-hub",
+  "description": "Contract-First schema registry for the portable Job Radar SQLite data hub",
+  "tables": {
+    "sources": {
+      "primaryKey": "source_key",
+      "required": ["source_key", "name", "platform", "source_type", "priority_tier"]
+    },
+    "jobs": {
+      "primaryKey": "job_key",
+      "required": ["job_key", "unit", "title", "source_key", "source_name", "first_seen_date", "status", "verdict", "decision", "apply_status", "track", "priority_tier"]
+    },
+    "job_status_history": {
+      "primaryKey": "id",
+      "required": ["job_key", "to_status", "changed_at"]
+    },
+    "applied_units": {
+      "primaryKey": "unit_key",
+      "required": ["unit_key", "unit_name"]
+    },
+    "crawl_ledger": {
+      "primaryKey": "id",
+      "unique": ["run_id", "source_key"],
+      "required": ["run_id", "date", "shift", "source_key", "source_name", "priority_tier", "weapon_used", "disposition"]
+    },
+    "shift_reports": {
+      "primaryKey": "id",
+      "unique": ["date", "shift"],
+      "required": ["date", "shift", "generated_at", "verify_passed", "markdown_path"]
+    },
+    "seen_urls": {
+      "primaryKey": "id",
+      "unique": ["source_key", "url"],
+      "required": ["source_key", "url", "first_seen_date"]
+    },
+    "todos_deadlines": {
+      "primaryKey": "todo_key",
+      "required": ["todo_key", "kind", "title", "status"]
+    }
+  },
+  "enums": {
+    "jobs.status": [
+      "待我决策",
+      "待投递",
+      "已投递·等通知",
+      "笔试面试中",
+      "已通过",
+      "未通过·已结束",
+      "不报考",
+      "待核实",
+      "已报追踪"
+    ],
+    "jobs.verdict": [
+      "明确符合",
+      "可能符合",
+      "不符合",
+      "待核实",
+      "重点亲检"
+    ],
+    "jobs.decision": [
+      "已决策·报",
+      "已决策·不报",
+      "未决策"
+    ],
+    "jobs.apply_status": [
+      "未报名",
+      "已报名"
+    ],
+    "jobs.track": [
+      "strict",
+      "inspect_never_drop",
+      "general"
+    ],
+    "jobs.priority_tier": [
+      "top1",
+      "top2",
+      "top3"
+    ],
+    "sources.platform": [
+      "website",
+      "rss",
+      "wechat",
+      "xiaohongshu",
+      "douyin",
+      "x",
+      "feishu",
+      "other"
+    ],
+    "sources.source_type": [
+      "aggregator",
+      "official_site",
+      "rss_feed",
+      "blogger_account",
+      "search_keyword"
+    ],
+    "sources.priority_tier": [
+      "top1",
+      "top2",
+      "top3"
+    ],
+    "crawl_ledger.disposition": [
+      "ok",
+      "empty",
+      "blocked_login",
+      "blocked_captcha",
+      "blocked_no_browser",
+      "device_offline",
+      "disabled",
+      "skipped_downfreq",
+      "real_error"
+    ],
+    "todos_deadlines.kind": [
+      "报名截止",
+      "打印准考证",
+      "笔试",
+      "面试",
+      "材料复核",
+      "其他"
+    ],
+    "todos_deadlines.status": [
+      "待处理",
+      "进行中",
+      "已完成",
+      "已过期",
+      "已取消"
+    ]
+  }
+}

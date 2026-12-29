@@ -1,0 +1,8 @@
+# 纯净空白初始包（Starter Pack: Blank）
+# 适合完全由自己指定目标企业官网、高校就业网、RSS 订阅或关键词的进阶用户。
+
+pack_id: pack_blank
+pack_name: 纯净空白包（全自定义信息源）
+description: 不预置默认网址，初始化后由用户自由添加目标网址或订阅源
+
+sources: []
