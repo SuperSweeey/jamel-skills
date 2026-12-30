@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import platform
 import shutil
 import sys
@@ -29,7 +30,135 @@ def _has_module(name: str) -> bool:
         return False
 
 
-def diagnose(data_dir: Path | None = None) -> Dict[str, Any]:
+_PA_ADAPTERS: Dict[str, Dict[str, str]] = {
+    "dots": {
+        "label": "OpenAI Dots (ChatGPT Dots / Spaces)",
+        "mode": "Mode P",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "ChatGPT Space 私有协作页（支持 @dot 召唤）",
+        "schedule_primitive": "Background Tasks / Routines（默认只读巡检）",
+        "browser_handoff": "Take over / Return control（可选桌面本机浏览器）+ Auto-Review 安全网关",
+        "quiet_token": "",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "muse": {
+        "label": "Meta Muse",
+        "mode": "Mode P / Mode M",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "Muse Space「岗位数据中枢」(slug: job-radar-hub, Automated SQLite)",
+        "schedule_primitive": "原生 Cron / /loop",
+        "browser_handoff": "Take control of the browser + Always Ask + Secure Credentials Store",
+        "quiet_token": "",
+        "adapter_doc": "references/muse-native-integration.md",
+    },
+    "openclaw": {
+        "label": "OpenClaw",
+        "mode": "Mode P",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "原生 canvas 动态交互面板 + SQLite job_hub.db",
+        "schedule_primitive": "Gateway Cron（定时班次）/ HEARTBEAT.md（静默巡检）",
+        "browser_handoff": "原生类型化 browser 工具（遵守 openclaw.json tools.allow/deny）",
+        "quiet_token": "HEARTBEAT_OK / NO_REPLY",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "manus": {
+        "label": "Manus",
+        "mode": "Mode P",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "Manus Cloud Web App 私有看板",
+        "schedule_primitive": "Scheduled Tasks 2.0（自然语言定时 + 同任务上下文续跑）",
+        "browser_handoff": "Cloud Browser / Manus Browser Operator 本地扩展接管",
+        "quiet_token": "",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "claude-cowork": {
+        "label": "Claude Cowork / Claude Code",
+        "mode": "Mode P / Mode B",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "Interactive Artifacts + Connectors（Notion / Google Drive / Slack）",
+        "schedule_primitive": "Scheduled Tasks（云端 Connector 可关机执行；本地文件需开桌面端）",
+        "browser_handoff": "桌面浏览器工具或无浏览器 fill-<job_key>.md 降级 + OS 权限门禁",
+        "quiet_token": "",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "qwenpaw": {
+        "label": "阿里千问 QwenPaw / QwenWork",
+        "mode": "Mode P",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "QwenWork / QwenPaw 工作空间 + 隔离 SQLite",
+        "schedule_primitive": "原生 Cron Skill（qwenpaw cron create）",
+        "browser_handoff": "浏览器自动化 Skill（Sandbox / Tool Guard 隔离）",
+        "quiet_token": "",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "coze": {
+        "label": "字节扣子空间 (Coze Space) / 豆包工作 / 小豆",
+        "mode": "Mode P2",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "空间内数据表与私有网页交付物",
+        "schedule_primitive": "原生定时触发器",
+        "browser_handoff": "空间浏览器工具或贴文补录降级 + 人工终审",
+        "quiet_token": "",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "lingguang": {
+        "label": "蚂蚁灵光 2.0 / 小红书点点 / 国内生活型 PA",
+        "mode": "Mode P2",
+        "recommended_visual_space_mode": "agent_space",
+        "space_primitive": "平台内置个人空间 / 持续管事清单卡片",
+        "schedule_primitive": "持续管事周期跟踪",
+        "browser_handoff": "交付 fill 填表卡由用户本人打开官方直链并终审提交",
+        "quiet_token": "",
+        "adapter_doc": "references/personal-agents-adapters.md",
+    },
+    "desktop": {
+        "label": "桌面 Coding Agent（Antigravity / Cursor / Codex / Gemini CLI）",
+        "mode": "Mode A / B / C",
+        "recommended_visual_space_mode": "local_web_and_static",
+        "space_primitive": "hub_web.py 本地 6 标签服务 + 双击静态 dashboard.html",
+        "schedule_primitive": "setup_schedule.py（Win/macOS/Linux）或 GitHub Actions",
+        "browser_handoff": "browser subagent / Playwright MCP / human_relay.py",
+        "quiet_token": "",
+        "adapter_doc": "references/agent-capability-fallback.md",
+    },
+    "cli": {
+        "label": "纯终端无浏览器 CLI Agent",
+        "mode": "Mode B / C",
+        "recommended_visual_space_mode": "static_only",
+        "space_primitive": "静态 dashboard.html + USER_SYNC.md",
+        "schedule_primitive": "setup_schedule.py 或 GitHub Actions",
+        "browser_handoff": "human_relay.py 队列闭合 + 贴文/附件补录",
+        "quiet_token": "",
+        "adapter_doc": "references/agent-capability-fallback.md",
+    },
+}
+
+
+def _detect_host_agent(host_override: str = "auto") -> str:
+    hv = str(host_override or "auto").strip().lower()
+    if hv and hv != "auto":
+        return hv
+    env_host = str(os.environ.get("JOB_RADAR_HOST") or "").strip().lower()
+    if env_host and env_host != "auto":
+        return env_host
+    if os.environ.get("OPENAI_DOTS") or os.environ.get("DOTS_WORKSPACE"):
+        return "dots"
+    if os.environ.get("MUSE_WORKSPACE"):
+        return "muse"
+    if os.environ.get("OPENCLAW_HOME") or (Path.home() / ".openclaw").is_dir():
+        return "openclaw"
+    if os.environ.get("MANUS_WORKSPACE"):
+        return "manus"
+    if os.environ.get("QWENPAW_HOME") or (Path.home() / ".qwenworkcn").is_dir():
+        return "qwenpaw"
+    if os.environ.get("CLAUDE_COWORK") or os.environ.get("CLAUDE_CODE"):
+        return "claude-cowork"
+    if os.environ.get("COZE_SPACE"):
+        return "coze"
+    return "auto"
+
+
+def diagnose(data_dir: Path | None = None, host: str = "auto") -> Dict[str, Any]:
     py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
     py_ok = sys.version_info >= (3, 9)
 
@@ -139,6 +268,15 @@ def diagnose(data_dir: Path | None = None) -> Dict[str, Any]:
         if not t2_cfg.get("we_mp_rss_base_url") and "we_mp_rss" in cat_tools:
             recommended_github_downloads.append({"id": "we_mp_rss", "name": cat_tools["we_mp_rss"]["name"], "url": cat_tools["we_mp_rss"]["url"], "install": cat_tools["we_mp_rss"]["install_cmds"][0], "why": "自托管微信公众号转标准 RSS 2.0"})
 
+    detected_host = _detect_host_agent(host)
+    adapter_info = _PA_ADAPTERS.get(detected_host)
+    rec_vs_mode = adapter_info["recommended_visual_space_mode"] if adapter_info else "auto"
+    rec_mode_str = (
+        f"{adapter_info['mode']}（{adapter_info['label']}）"
+        if adapter_info
+        else "Mode P（原生 PA 空间宿主：Dots/Muse/OpenClaw/Manus/QwenPaw 等）/ Mode A–D（桌面或终端）"
+    )
+
     return {
         "ok": py_ok,
         "python_version": py_ver,
@@ -146,6 +284,9 @@ def diagnose(data_dir: Path | None = None) -> Dict[str, Any]:
         "os_release": platform.release(),
         "data_dir": str(data_dir) if data_dir else None,
         "initialized": bool(data_dir and (data_dir / "config" / "profile.yaml").is_file()),
+        "detected_host": detected_host,
+        "recommended_visual_space_mode": rec_vs_mode,
+        "pa_adapter_hints": adapter_info or {},
         "optional_modules": optional_mods,
         "pdftotext": has_pdftotext,
         "pdf_ready": pdf_ready,
@@ -155,7 +296,7 @@ def diagnose(data_dir: Path | None = None) -> Dict[str, Any]:
             "human_relay.py（无浏览器队列安全闭合 + 贴入正文/附件一键入库 + 看板接力清单）",
         ],
         "recommended_github_downloads": recommended_github_downloads,
-        "recommended_mode": "Mode A (如宿主带浏览器) / Mode B (无浏览器时自动切 T1-SPA + WebSearch + human_relay)",
+        "recommended_mode": rec_mode_str,
         "warnings": [weapons_err] if weapons_err else [],
         "tiers": tiers_report,
     }
@@ -165,11 +306,12 @@ def main() -> int:
     configure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Job Radar 环境与武器库能力自检")
     parser.add_argument("--data-dir", type=Path, default=None)
+    parser.add_argument("--host", default="auto", help="显式指定宿主 PA：auto/dots/muse/openclaw/manus/claude-cowork/qwenpaw/coze/lingguang/desktop/cli")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
     ddir = resolve_data_dir(args.data_dir) if args.data_dir else resolve_data_dir()
-    report = diagnose(ddir)
+    report = diagnose(ddir, host=args.host)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

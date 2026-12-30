@@ -178,13 +178,62 @@ def apply_plan(plan: Dict[str, Any]) -> Dict[str, Any]:
     return {"ok": True, "applied": applied}
 
 
-def render_agent_prompt(data_dir: Path, shift: str = "am") -> str:
+_HOST_PROMPT_ADDENDA: Dict[str, str] = {
+    "dots": (
+        "\n\n---\n### OpenAI Dots 原生适配指令\n"
+        "- 以**只读后台 Routine** 执行巡检，结果直接刷新私有 **ChatGPT Space** 协作页「岗位数据中枢」（支持 `@dot` 召唤）；\n"
+        "- 无新增「明确符合 / 重点亲检」且无 72 小时临期/阻塞告警时保持静默不发推送；\n"
+        "- 网申遇登录/验证码/L3 字段时立即暂停提示 **`Take over`**，完成后 **`Return control`**，提交前必经 **Auto-Review** 与人工终审。\n"
+    ),
+    "muse": (
+        "\n\n---\n### Meta Muse 原生适配指令（Mode M / Mode P）\n"
+        "- 直接刷新私有 Muse Space「岗位数据中枢」（slug: `job-radar-hub`），严禁开启公开分享链接，不交付本地 `dashboard.html` 或 `.bat`；\n"
+        "- 使用原生 Cron / `/loop` 静默巡检；有新增符合/重点亲检/临期提醒才主动发送摘要；\n"
+        "- 网申登录托管于 **Secure Credentials Store**，遇验证码/L3 字段请用户 **`Take control of the browser`**，提交前保持 **`Always Ask`** 人工终审。\n"
+    ),
+    "openclaw": (
+        "\n\n---\n### OpenClaw 原生适配指令\n"
+        "- 精确班次建议挂载 **Gateway Cron**；若放入 **`HEARTBEAT.md`** 周期检查且本轮无新增符合/重点亲检/临期告警，**严格只回复 `HEARTBEAT_OK`（或 `NO_REPLY`）**防打扰；\n"
+        "- 看板优先用原生 **`canvas`** 工具渲染交互视图，并同步本地 SQLite `job_hub.db` 与 `USER_SYNC.md`；\n"
+        "- 调用类型化 **`browser`** 工具须遵守 `openclaw.json` 的 `tools.allow` / `tools.deny` 配置。\n"
+    ),
+    "manus": (
+        "\n\n---\n### Manus 原生适配指令\n"
+        "- 使用 **Scheduled Tasks 2.0** 在**同一任务线程续跑**以保留 `seen_urls`、人工锁定备注与已报单位历史上下文；\n"
+        "- 直接更新私有 **Manus Cloud Web App**「岗位数据中枢」；\n"
+        "- 优先使用隔离 **Cloud Browser**，强登录站可提示切换 **Manus Browser Operator** 扩展接管；最终提交前强制人工终审。\n"
+    ),
+    "claude-cowork": (
+        "\n\n---\n### Claude Cowork / Code 原生适配指令\n"
+        "- 通过 **Scheduled Tasks** 执行周期巡检（仅云端 Connector 可关机运行；读写本地 `DATA_DIR` 需保持桌面端在线）；\n"
+        "- 同步结果至 Interactive Artifact 或已授权 Connectors（Notion / Google Drive / Slack，严守本人 OAuth 边界）；\n"
+        "- 敏感写入与表单提交严格遵守 OS 级权限确认门禁与人工终审。\n"
+    ),
+    "qwenpaw": (
+        "\n\n---\n### 阿里千问 QwenPaw / QwenWork 原生适配指令\n"
+        "- 通过原生 Cron Skill（`qwenpaw cron create`）按班次调度，严守 **Sandbox / Tool Guard** 隔离边界；\n"
+        "- 刷新工作空间与隔离 SQLite；经钉钉/飞书/QQ 推送时仅发新增符合/重点亲检/临期精炼卡片，无新增静默；\n"
+        "- 浏览器自动化遇验证码立即标记 `blocked_captcha`，提交前强制人工终审。\n"
+    ),
+    "coze": (
+        "\n\n---\n### 字节扣子空间 (Coze Space) / 豆包工作适配指令\n"
+        "- 使用空间内数据表与私有网页更新「岗位数据中枢」，由原生定时触发器驱动模型自主规划；\n"
+        "- 遇阻塞链接诚实列为待人工复核并支持贴文补录；仅高匹配或临期变化触发消息提醒，提交前强制人工终审。\n"
+    ),
+}
+
+
+def render_agent_prompt(data_dir: Path, shift: str = "am", host: str = "generic") -> str:
     tpl = (TEMPLATES_DIR / "shift-prompt.template.md").read_text(encoding="utf-8")
-    return (
+    body = (
         tpl.replace("{{DATA_DIR}}", str(data_dir))
         .replace("{{SKILL_DIR}}", str(SKILL_DIR))
         .replace("{{SHIFT}}", shift)
     )
+    hk = str(host or "generic").strip().lower()
+    if hk in _HOST_PROMPT_ADDENDA:
+        body = body.rstrip() + _HOST_PROMPT_ADDENDA[hk]
+    return body
 
 
 def main() -> int:
@@ -195,12 +244,18 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="只预览不写入系统定时")
     parser.add_argument("--apply", action="store_true", help="正式写入系统定时任务")
     parser.add_argument("--print-agent-prompt", action="store_true")
+    parser.add_argument(
+        "--host",
+        default="generic",
+        choices=["generic", "dots", "muse", "openclaw", "manus", "claude-cowork", "qwenpaw", "coze"],
+        help="输出指定 Personal Agent 平台专属定时指令",
+    )
     parser.add_argument("--shift", default="am")
     args = parser.parse_args()
 
     data_dir = resolve_data_dir(args.data_dir)
     if args.print_agent_prompt:
-        print(render_agent_prompt(data_dir, args.shift))
+        print(render_agent_prompt(data_dir, args.shift, host=args.host))
         return 0
 
     try:

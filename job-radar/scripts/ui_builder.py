@@ -1737,9 +1737,9 @@ _UNIFIED_HTML_TEMPLATE = r"""<!DOCTYPE html>
     const j = state.jobs.find(x => x.job_key === key);
     if (!j) return;
     const url = safeHref(j.source_url) ? j.source_url : '';
-    const txt = `请帮我准备投递「${j.unit} · ${j.title}」（job_key: ${j.job_key}）。${url ? '官方链接：' + url + '。' : ''}请先核对是否过期或已报过名，再根据 JD 给我 L2 简历微调建议和开放题草稿，并用你的安全浏览器打开官方页面填写已授权信息；遇登录、验证码或身份证号/手机号等 L3 字段立即停下让我 Take control of the browser 亲自填写，严禁自动点击最终提交（Always Ask），填完发我核对摘要终审。`;
-    try { await navigator.clipboard.writeText(txt); toast('已复制安全投递指令，发给 Muse / Agent 即可'); }
-    catch { prompt('请复制以下安全投递指令发给 Muse / Agent：', txt); }
+    const txt = `请帮我准备投递「${j.unit} · ${j.title}」（job_key: ${j.job_key}）。${url ? '官方链接：' + url + '。' : ''}请先核对是否过期或已报过名，再根据 JD 给我 L2 简历微调建议和开放题草稿，并用你的安全浏览器打开官方页面填写已授权信息；遇登录、验证码或身份证号/手机号等 L3 字段立即停下让我接管浏览器（Take over / Take control of the browser）亲自填写，严禁自动点击最终提交（Always Ask / Auto-Review 人工终审），填完发我核对摘要终审。`;
+    try { await navigator.clipboard.writeText(txt); toast('已复制安全投递指令，发给 Dots / Muse / Manus 等任意 Personal Agent 即可'); }
+    catch { prompt('请复制以下安全投递指令发给你的 Personal Agent：', txt); }
   };
 
   window.exportCsv = () => {

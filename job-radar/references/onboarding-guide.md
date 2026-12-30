@@ -54,7 +54,7 @@
 - **调度方式**：使用当前 Agent 自带定时（如有），还是让脚本生成本机定时任务（Windows 任务计划 / macOS launchd / Linux crontab）？
 
 ### 板块 6：个人可视化空间、存档展示与推送偏好
-- **Meta Muse 原生空间（Mode M 宿主必选）**：若当前宿主是 **Meta Muse**，**不要交付本地 `dashboard.html` 或 `.bat` 启动器**，直接按 [muse-native-integration.md](./muse-native-integration.md) 与 [muse-space-prompt.template.md](../assets/templates/muse-space-prompt.template.md) 创建并固定仅本人私有的原生全栈空间「`岗位数据中枢`」（slug: `job-radar-hub`）。
+- **全平台 Personal Agent 原生空间（Mode P / 兼容 Mode M）**：若当前宿主是 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw / QwenWork、扣子空间、蚂蚁灵光、小红书点点** 等，**不要交付本地 `dashboard.html` 或 `.bat` 启动器**，直接按 [personal-agents-adapters.md](./personal-agents-adapters.md) 与 [personal-agent-space-prompt.template.md](../assets/templates/personal-agent-space-prompt.template.md)（Meta Muse 专篇见 [muse-native-integration.md](./muse-native-integration.md)）创建并固定仅本人私有的原生空间「`岗位数据中枢`」（slug: `job-radar-hub`）。
 - **其他支持建空间的个人 Agent**：按 [visual-space-blueprint.md](./visual-space-blueprint.md) 创建仅本人可见的 6 标签「岗位数据中枢」空间（首页先呈现「待决策队列」与「数据概览」当日采集指标及状态分布，其余标签为：全部岗位 / 已投追踪 / 信息源管理 / 待人工复核 / 巡检归档）。
 - **桌面/CLI 环境静态归档看板**：确认每次跑完自动刷新双击即开的全交互静态看板 `reports/dashboard.html`，需要时可运行 `hub_cli.py serve` 打开本地 6 标签交互网页。
 - **可选通知推送**：是否需要配置飞书 / 钉钉 / 企业微信 / 通用 Webhook 在每日抓到新匹配岗位时自动发消息？

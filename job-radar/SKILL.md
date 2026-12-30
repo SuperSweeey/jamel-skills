@@ -1,42 +1,43 @@
 ---
 name: job-radar
 description: >-
-  Cross-agent recruitment monitoring, native Meta Muse Space integration,
-  four-tier adaptive crawling, deterministic attachment parsing, personal
-  eligibility pre-screening, SQLite job archive, and safe human-in-the-loop
-  resume application workflow. Use when the user asks to configure job tracking,
-  create a Muse job hub Space, add recruitment URLs/RSS/keywords, run daily job
-  scans, check deadlines or applied units, or prepare and submit job applications.
+  Universal recruitment monitoring, native Personal Agent Space integration
+  (OpenAI Dots, Meta Muse, OpenClaw, Manus, Claude Cowork, QwenPaw/QwenWork,
+  Coze Space, and domestic PAs), four-tier adaptive crawling, deterministic
+  attachment parsing, eligibility pre-screening, SQLite job archive, and safe
+  human-in-the-loop resume application workflow. Use when configuring job
+  tracking, creating a private job hub Space, running daily scans, checking
+  deadlines or applied units, or preparing and submitting job applications.
 license: MIT
-compatibility: Requires Python 3.9+ (standard library core, zero mandatory third-party packages; works on Windows, macOS, Linux, and natively inside Meta Muse Spaces).
+compatibility: Requires Python 3.9+ (stdlib core, zero mandatory deps) for Mode P1/A/B/C; zero-script Mode P2/D works in any consumer PA (Dots, Muse, Coze, Lingguang, etc.) and agentskills.io-compatible hosts.
 metadata:
   author: job-radar-community
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
-# Job Radar · 通用求职侦测、原生空间与安全投递中枢
+# Job Radar · 全平台 Personal Agent 求职侦测、原生空间与安全投递中枢
 
 > [!IMPORTANT]
-> **给 AI Agent / Meta Muse 的立即执行协议（下载/读取后立刻主动启动，严禁被动等待）**
+> **给所有 AI Agent / Personal Agent 的立即执行协议（下载/读取后立刻主动启动，严禁被动等待）**
 >
 > **严禁**在下载或读取本 Skill 后只回复“已下载完成，请问有什么需要”就停下来等用户催促。你**必须在下载/读取后的同一轮回复中主动推进**：
-> 1. **自动识别宿主**：如果你是 **Meta Muse**（支持原生 Spaces），立即进入 **`Mode M`**，静默加载 [muse-native-integration.md](./references/muse-native-integration.md)、[muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md) 与 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（**不交付本地 `.html` / `.bat` / 系统计划任务**）；若为桌面/终端 Agent，先静默运行 `doctor.py` 检测可用武器；
-> 2. **立刻主动开口提问**：若尚未初始化用户配置（无 `config/profile.yaml` 或无 `job-radar-hub` 空间），**就在本轮回复里直接用简洁清晰的编号清单发起首次配置提问**：① 学历、毕业届别、专业（代码不确定可只写专业名）；② 意向城市、一票否决/例外白名单、重点亲检赛道、已投单位及别名；③ 默认 9 个公开聚合平台勾选与按报考倾向推荐官网；④ 每日巡检频率与时间点；⑤ 可选：是否顺手准备 L2 脱敏简历素材库（提醒**严禁发身份证号、手机号、密码等 L3 极密信息**）。并在末尾告知用户：“回复后我会先回显清单给你确认，你确认后我就自动建好私有空间并开始巡检。”
+> 1. **自动识别宿主**：如果你是 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw / QwenWork、扣子空间（Coze Space）、蚂蚁灵光 2.0、小红书点点** 等原生空间 Personal Agent，立即进入 **`Mode P`（兼容旧称 `Mode M`）**，静默加载 [personal-agents-adapters.md](./references/personal-agents-adapters.md)、[personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md)（Meta Muse 同时参考 [muse-native-integration.md](./references/muse-native-integration.md)）与 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（**不交付本地 `.html` / `.bat` / 系统计划任务**）；若为桌面/终端 Coding Agent，先静默运行 `doctor.py --host auto` 检测宿主与可用武器；
+> 2. **立刻主动开口提问**：若尚未初始化用户配置（无 `config/profile.yaml` 或无 `job-radar-hub` 空间），**就在本轮回复里直接用简洁清晰的编号清单发起首次配置提问**：① 学历、毕业届别、专业（代码不确定可只写专业名）；② 意向城市、一票否决/例外白名单、重点亲检赛道、已投单位及别名；③ 默认 9 个公开聚合平台勾选与按报考倾向推荐官网；④ 每日巡检频率与时间点；⑤ 可选：是否顺手准备 L2 脱敏简历素材库（提醒**严禁发身份证号、手机号、邮箱、密码等 L3 极密信息**）。并在末尾告知用户：“回复后我会先回显清单给你确认，你确认后我就自动建好私有空间并开始巡检。”
 
-本 Skill 将「**Meta Muse 原生空间自动融合** + 四阶自适应武器库侦测 + 附件确定性拆表 + 个人条件预筛 + 永久岗位数据中枢 + **安全简历定制与半自动投递闭环**」封装为跨平台、跨 Agent 通用工作流。
+本 Skill 将「**全平台 Personal Agent 原生空间融合** + 四阶自适应武器库侦测 + 附件确定性拆表 + 个人条件预筛 + 永久岗位数据中枢 + **安全简历定制与半自动投递闭环**」封装为跨平台、跨 Agent 通用工作流。
 
 > **路径约定**：记本 `SKILL.md` 所在目录为 `SKILL_DIR`；用户运行时数据目录默认为当前工作区 `./job-radar-data`（若用户指定或设置了环境变量 `JOB_RADAR_HOME`，优先使用它，下文统称 `DATA_DIR`）。所有私有配置与历史数据库均存放在 `DATA_DIR`，升级本 Skill 绝不覆盖用户数据。
-> **Meta Muse 快速激活**：若你是 **Meta Muse**，收到本 Skill 或 [MUSE_QUICKSTART.md](./MUSE_QUICKSTART.md) 词条后，**立即进入下方 `Mode M`** 并优先阅读 [muse-native-integration.md](./references/muse-native-integration.md) 与 [muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md)。
+> **快速接入入口**：全平台 Personal Agent 见 [PERSONAL_AGENT_QUICKSTART.md](./PERSONAL_AGENT_QUICKSTART.md)｜Meta Muse 专篇见 [MUSE_QUICKSTART.md](./MUSE_QUICKSTART.md)。
 
 ---
 
 ## §0 · Agent 能力自检与 5 模式自动分流（必先执行）
 
-启动任务前，先判断当前宿主具备哪些工具权限，再进入对应模式（详情见 [muse-native-integration.md](./references/muse-native-integration.md) 与 [agent-capability-fallback.md](./references/agent-capability-fallback.md)）：
+启动任务前，先判断当前宿主具备哪些工具权限，再进入对应模式（详情见 [personal-agents-adapters.md](./references/personal-agents-adapters.md)、[muse-native-integration.md](./references/muse-native-integration.md) 与 [agent-capability-fallback.md](./references/agent-capability-fallback.md)）：
 
 | 模式 | 你的当前权限特征 | 执行策略 |
 | :--- | :--- | :--- |
-| **Mode M（Meta Muse 原生空间宿主）** | 支持创建常驻 Mini-App **Spaces**、持久化后端存储、后台 Cron/`/loop`、Secure VM 浏览器与 Memory | **禁止交付本地 `.html` / `.bat` / 系统 crontab**！按 [muse-native-integration.md](./references/muse-native-integration.md) 直接创建并固定私有空间「`岗位数据中枢`」（`job-radar-hub`），配合原生 Cron 与 `Always Ask` 安全网申 |
+| **Mode P（Personal Agent 原生空间宿主，兼容旧称 Mode M）** | 支持常驻 Space/Canvas/Web App、后台 Cron/Routine/Scheduled Tasks 2.0/HEARTBEAT、安全云浏览器与多 IM 通道（如 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw/QwenWork、扣子空间、蚂蚁灵光/小红书点点**） | **禁止交付本地 `.html` / `.bat` / 系统 crontab**！按 [personal-agents-adapters.md](./references/personal-agents-adapters.md) 创建并固定私有空间「`岗位数据中枢`」（`job-radar-hub`），配合原生静默定时（OpenClaw 无新增回 `HEARTBEAT_OK`/`NO_REPLY`）与人工终审安全网申 |
 | **Mode A（桌面/全能）** | 可跑 Python + 可联网 + 有浏览器/MCP + 可设定时 | 按下方 §1–§4 全流程自动化执行，交付全交互 `dashboard.html` 与 `hub_web.py` |
 | **Mode B（有终端·无浏览器）** | 可跑 Python，但**无浏览器、不能操作桌面**（如默认 Claude Code / Codex / Cursor / Gemini CLI） | T1 内嵌 SPA JSON 抢救 + 可选 L1 代理 + 宿主 `WebSearch` 反查 + **`human_relay.py` 安全收口与人机接力**；投简历生成填表卡 `fill-<job_key>.md` |
 | **Mode C（终端断网/受限沙箱）** | 可跑 Python，但 Shell 无外网或无定时，宿主自身带 `WebFetch`/`WebSearch` | 用宿主联网工具取回正文，喂给 `human_relay.py ingest-text` 入本地库、预筛、刷新 `dashboard.html`；定时改用 GitHub Actions 或手动触发 |
@@ -59,8 +60,8 @@ metadata:
    - ④ **四阶武器选择**：结合宿主模式与 `doctor.py` 结果说明 T1–T4 各自能力（[weapons-playbook.md](./references/weapons-playbook.md)），让用户拍板开启哪些（T4 默认关闭，无桌面权限直接跳过）；
    - ⑤ **每日定时频率与时间点**：问清频率（每天 / 每 N 天 / 仅工作日 / 仅手动）与每天几点执行（如 `10:00` 与 `16:30`）；
    - ⑥ **可视化空间、人机共管与通知偏好**：
-     - **若宿主是 Meta Muse（Mode M）**：**不要交付本地 `dashboard.html` 或 `.bat` 启动器**！直接按 [muse-native-integration.md](./references/muse-native-integration.md) 与 [muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md) 为用户创建并固定仅本人私有的原生全栈空间「**岗位数据中枢**」（slug: `job-radar-hub`），并接入后台 Cron 与长期记忆；
-     - 其他环境默认每次爬完刷新全交互 `reports/dashboard.html`（内置目录直写绑定与导出同步包），并提示用户可直接双击 `DATA_DIR/打开岗位中枢.bat`（macOS/Linux 双击 `open-job-radar.command`）零代码开启实时交互同步；同时询问是否需要 Webhook 推送。
+     - **若宿主是 Personal Agent（Mode P / 兼容 Mode M，如 OpenAI Dots / Meta Muse / Manus / OpenClaw / Claude Cowork / QwenPaw / 扣子空间）**：**不要交付本地 `dashboard.html` 或 `.bat` 启动器**！直接按 [personal-agents-adapters.md](./references/personal-agents-adapters.md) 与 [personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md)（Meta Muse 可配合 [muse-native-integration.md](./references/muse-native-integration.md)）创建并固定仅本人私有的原生空间「**岗位数据中枢**」（slug: `job-radar-hub`），接入原生静默定时与长期记忆；
+     - 其他桌面/CLI 环境默认每次爬完刷新全交互 `reports/dashboard.html`（内置目录直写绑定与导出同步包），并提示用户可直接双击 `DATA_DIR/打开岗位中枢.bat`（macOS/Linux 双击 `open-job-radar.command`）零代码开启实时交互同步；同时询问是否需要 Webhook 推送。
    - ⑦ **简历与网申资料包（可选，用于后续投简历闭环）**：
      - 询问用户是否顺手初始化 **L2 脱敏简历素材库**（`DATA_DIR/apply-kit/resume_profile.yaml`：教育、实习/项目、技能证书、开放题底稿，详参 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)）；**严禁让用户在聊天里直接粘贴身份证号、手机号、密码等 L3 极密信息**。
 3. **确认门禁 → 落盘初始化 → 建空间与定时**：

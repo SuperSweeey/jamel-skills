@@ -1690,8 +1690,8 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
         f"{('官方链接：' + safe_url + '。') if safe_url else ''}"
         "请先核对是否过期或已报过名，再结合 JD 给出 L2 简历微调建议和开放题草稿，"
         "然后用你的安全浏览器打开官方页面帮我填写已授权的基础与经历信息。"
-        "遇登录、短信验证码、图形/滑块验证或身份证号/手机号等 L3 隐私栏位时，请立即停下让我 Take control of the browser 亲自填写；"
-        "严禁自动点击最终提交按钮（Always Ask），填完请给我完整核对摘要等我终审。"
+        "遇登录、短信验证码、图形/滑块验证或身份证号/手机号等 L3 隐私栏位时，请立即停下让我接管浏览器（Take over / Take control of the browser）亲自填写；"
+        "严禁自动点击最终提交按钮（Always Ask / Auto-Review 人工终审），填完请给我完整核对摘要等我终审。"
     )
 
     lines = [
@@ -1801,7 +1801,7 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
         "4. [ ] 全部必填栏位已补全且附件上传成功；",
         "5. [ ] 由用户本人明确确认或亲自点击「最终提交」。",
         "",
-        "## 五、发给 Meta Muse / 浏览器 Agent 的安全网申指令",
+        "## 五、发给 Personal Agent（Dots / Muse / Manus / OpenClaw 等）的安全网申指令",
         "",
         *_fenced_block(muse_prompt, "text"),
         "",
@@ -1830,6 +1830,7 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
         "missing_resume_sections": missing_sections,
         "expired_warning": expired_warning,
         "already_applied_warning": already_applied_warning,
+        "apply_prompt": muse_prompt,
         "muse_apply_prompt": muse_prompt,
         "post_submit_cmd": post_submit_cmd,
     }

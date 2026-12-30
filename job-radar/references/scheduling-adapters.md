@@ -8,7 +8,7 @@ Job Radar 支持三种每日自动执行模式，用户可在首次引导时按�
 
 适合本身带定时/自动化引擎的 Agent：
 - **Antigravity**：使用 `/automation` 或 `schedule` 工具，读取 `assets/templates/shift-prompt.template.md` 填入用户的 `SKILL_DIR`、`DATA_DIR` 和每日时间点（如每天 `10:00` 与 `16:30`）注册定时任务。
-- **Meta Muse / OpenClaw**：在自带 `cron` 或 `/loop` 任务中按班次时刻创建每日指令，指令正文直接使用 `shift-prompt.template.md`（其中 Meta Muse 务必遵循 **Mode M 分支**：直接刷新私有空间「岗位数据中枢」，不输出本地 `dashboard.html` 路径或 `hub_cli.py serve` 命令）。
+- **OpenAI Dots / Meta Muse / Manus / OpenClaw / Claude Cowork / QwenPaw / 扣子空间**：直接使用 `python scripts/setup_schedule.py --data-dir "<DATA_DIR>" --print-agent-prompt --host <dots|muse|openclaw|manus|claude-cowork|qwenpaw|coze>` 生成各平台专属静默定时指令（均遵循 **Mode P / Mode M 分支**：直接刷新私有空间，不输出本地 `dashboard.html` 路径或 `hub_cli.py serve` 命令；OpenClaw 心跳无新增时仅回复 `HEARTBEAT_OK` / `NO_REPLY`）。
 
 ---
 

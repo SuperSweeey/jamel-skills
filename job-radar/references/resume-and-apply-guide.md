@@ -39,17 +39,17 @@ python "<SKILL_DIR>/scripts/hub_cli.py" --data-dir "<DATA_DIR>" apply-prep <job_
 - 检查 `resume_profile.yaml` 隐私合规（命中 L3 立刻拒绝）；
 - 产出 **`apply-kit/drafts/fill-<job_key>.md`**，内含：岗位信息核对表、L2 脱敏素材复制区、L3 现场填写核对清单、提交前终审门禁、以及可直接复制发给 Muse 的 **`muse_apply_prompt`** 与投后闭环命令。
 
-### Step 3 · 引导 Muse / 浏览器 Agent 安全半自动网申（HITL 六条铁律）
-在 **Meta Muse（Mode M）** 或其他具备浏览器操作能力的 Agent（Antigravity / Playwright MCP）中，**严格遵守 6 条人机协同铁律**：
+### Step 3 · 引导 Personal Agent（Dots / Muse / Manus / OpenClaw 等）安全半自动网申（HITL 六条铁律）
+在 **Mode P / Mode M（OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw）** 或其他具备浏览器操作能力的 Agent（Antigravity / Playwright MCP）中，**严格遵守 6 条人机协同铁律**：
 
 1. **先核有效期与门禁**：已过期或已报名同单位时先停下提醒用户，禁止盲投。
 2. **严核官方域名**：只打开 `source_url` 对应的官方网申域名（若从汇总站跳转，先确认落地页属于招聘单位官方域）。
-3. **仅自动填 L2 与已授权素材**：按填表稿填写教育经历、实习/项目、技能证书、自我评价与开放题定制回答；上传用户指定的简历版本（如在 Muse 私密文件区或本地隔离目录中提供）。
-4. **登录、验证码、L3 字段立即交接（`Take control of the browser`）**：
-   - 登录优先使用 Muse 的 **`Secure Credentials Store`**；
-   - 只要遇到**短信验证码、图形/滑块验证码、人脸核验、或未托管的 L3 敏感信息（身份证/家庭住址/银行卡/紧急联系人）**，立刻暂停并提示用户 **`Take control of the browser`** 亲自填写，**严禁破解或绕过任何验证门禁**。
+3. **仅自动填 L2 与已授权素材**：按填表稿填写教育经历、实习/项目、技能证书、自我评价与开放题定制回答；上传用户指定的简历版本（如在平台私密文件区或本地隔离目录中提供）。
+4. **登录、验证码、L3 字段立即交接（`Take over` / `Take control of the browser` / Browser Operator）**：
+   - 登录优先使用平台凭据保险库（如 Meta Muse **`Secure Credentials Store`**）；
+   - 只要遇到**短信验证码、图形/滑块验证码、人脸核验、或未托管的 L3 敏感信息（身份证/家庭住址/银行卡/紧急联系人）**，立刻暂停并提示用户接管浏览器（Dots 点 **`Take over`** / 完成后 **`Return control`**，Muse 点 **`Take control of the browser`**，Manus 可切 **Browser Operator**）亲自填写，**严禁破解或绕过任何验证门禁**。
 5. **最终提交前强制人工终审（Mandatory Pre-Submit Gate）**：
-   - Muse 权限模式保持 **`Always Ask`**；
+   - 权限模式保持 **`Always Ask`** 或经 **Auto-Review Safety Gate** 拦截确认；
    - **严禁 Agent 擅自点击「提交 / 确认报名 / 交卷」最终按钮！**
    - 填完后必须输出一份清晰的「填表核对摘要」（单位、岗位、所选简历版本、主要经历与开放题摘要、是否有留空/待确认项），等用户回复「确认提交」或由用户亲自点击最终提交。
 6. **零经历造假**：不得为了贴合 JD 编造任何不存在的学历、GPA、实习时间、项目成果或资格证书；只允许优化措辞、调整排序与突出真实相关经历。

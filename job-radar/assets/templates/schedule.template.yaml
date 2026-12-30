@@ -23,12 +23,14 @@ runner_type: "manual"
 always_render_dashboard: true
 auto_open_dashboard_in_browser: false
 
-# 可视化空间偏好（供 Meta Muse 等支持建私人空间的个人 Agent 使用）
+# 可视化空间偏好（供 OpenAI Dots / Meta Muse / Manus / OpenClaw / QwenPaw / 扣子空间 等个人 Agent 使用）
 visual_space:
-  # auto: 若宿主 Agent 支持创建私人可视化空间则优先创建，否则自动回退为静态 dashboard.html + 本地 hub_web.py
+  # auto: 若检测到原生 PA 宿主（如 dots/muse/manus/openclaw/qwenpaw/coze）自动切 agent_space，否则回退静态 dashboard.html + hub_web.py
   mode: "auto"           # auto | agent_space | local_web_and_static | static_only
+  host_agent: "auto"     # auto | dots | muse | openclaw | manus | claude-cowork | qwenpaw | coze | lingguang | desktop | cli
   space_name: "岗位数据中枢"
   private_only: true     # 隐私红线：个人岗位空间严禁开启公开分享链接
+  quiet_when_no_updates: true  # 无新增符合/重点亲检/临期告警时静默归档不刷屏（OpenClaw 仅回 HEARTBEAT_OK）
 
 # 可选 Webhook 推送（飞书 / 钉钉 / 企业微信 / 通用 JSON），发送前自动过 privacy_guard.py 检查
 webhook:

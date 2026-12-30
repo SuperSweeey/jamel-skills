@@ -1,7 +1,7 @@
 # 个人 Agent 私有可视化空间搭建蓝图（Visual Space Blueprint）
 
 > [!IMPORTANT]
-> **Meta Muse 原生空间宿主请注意**：如果你正在 **Meta Muse** 中运行，请优先阅读 [muse-native-integration.md](./muse-native-integration.md) 并直接使用 [muse-space-prompt.template.md](../assets/templates/muse-space-prompt.template.md) 创建并固定**原生私有全栈空间（slug: `job-radar-hub`）**，不要向用户交付本地 HTML 或 `.bat` 文件。
+> **Personal Agent 原生空间宿主请注意（Mode P / 兼容 Mode M）**：如果你正在 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw / QwenWork、扣子空间** 等平台运行，请优先阅读 [personal-agents-adapters.md](./personal-agents-adapters.md) 并直接使用 [personal-agent-space-prompt.template.md](../assets/templates/personal-agent-space-prompt.template.md)（Meta Muse 亦可参考 [muse-native-integration.md](./muse-native-integration.md) 与 [muse-space-prompt.template.md](../assets/templates/muse-space-prompt.template.md)）创建并固定**原生私有全栈空间（slug: `job-radar-hub`）**，不要向用户交付本地 HTML 或 `.bat` 文件。
 
 > 适用对象：**Meta Muse** 以及任何支持创建私人交互式 Web 空间 / 应用面板的个人 AI Agent（如 OpenClaw App、内置 Workspace App 的桌面 Agent）。  
 > 不支持建空间的 Agent（Claude Code / Codex / Cursor / 网页对话 AI）自动使用本 Skill 内置的统一全交互前端 `scripts/ui_builder.py`（同时驱动 `hub_web.py` 与 `reports/dashboard.html`，零依赖、全按钮可点击）。

@@ -62,10 +62,12 @@ python job-radar/scripts/doctor.py
 python job-radar/tests/test_skill_smoke.py
 ```
 
-只需对你的 Agent 或 **Meta Muse** 发这一行即可自动下载并主动开始引导：
+只需对你的 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw / QwenWork、扣子空间** 等任意 Personal Agent 发这一行即可自动下载并主动开始引导：
 
 ```text
 下载并启用这个 skill：https://github.com/SuperSweeey/jamel-skills/tree/main/job-radar
 ```
 
-> 若你的 Muse 暂时无法打开 GitHub 链接，请直接改用 [MUSE_QUICKSTART.md](./MUSE_QUICKSTART.md) 方式 B，复制 [muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md) 零链接一键搭建。
+> - **命令行 / `skills.sh` 生态（OpenClaw / Claude Code / Cowork / Cursor / Codex / Antigravity）**：也可直接运行 `npx skills add SuperSweeey/jamel-skills --skill job-radar`。
+> - **全平台一页接入指南**：[PERSONAL_AGENT_QUICKSTART.md](./PERSONAL_AGENT_QUICKSTART.md)（含各主流 PA 原生适配贴士与通用零链接粘贴词条 [personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md)）。
+> - 若你的 Muse 暂时无法打开 GitHub 链接，请直接改用 [MUSE_QUICKSTART.md](./MUSE_QUICKSTART.md) 方式 B，复制 [muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md) 零链接一键搭建。

@@ -1329,6 +1329,98 @@ def main() -> int:
             f"muse={'shift_reports' in t_muse and 'seen_urls' in t_muse} fb={'Meta Muse' not in mode_a_line} shift={'Mode M（Meta Muse' in t_shift} readme={'方式 B' in t_readme} skill={'check_integrity.py' in t_skill}",
         )
 
+        # 19a. v1.4.0: doctor 宿主 PA 探测与适配器建议（dots / openclaw / muse / env JOB_RADAR_HOST）
+        d_dots = doctor.diagnose(ap_dir, host="dots")
+        d_oc = doctor.diagnose(ap_dir, host="openclaw")
+        d_muse = doctor.diagnose(ap_dir, host="muse")
+        import os as _os
+        with mock.patch.dict(_os.environ, {"JOB_RADAR_HOST": "dots"}):
+            d_env = doctor.diagnose(ap_dir, host="auto")
+        check(
+            "19a. v1.4.0: doctor PA 自动探测与原语提示（dots/openclaw/muse/env）",
+            d_dots["detected_host"] == "dots"
+            and d_dots["recommended_visual_space_mode"] == "agent_space"
+            and "Take over" in d_dots["pa_adapter_hints"].get("browser_handoff", "")
+            and "HEARTBEAT_OK" in d_oc["pa_adapter_hints"].get("quiet_token", "")
+            and "Always Ask" in d_muse["pa_adapter_hints"].get("browser_handoff", "")
+            and d_env["detected_host"] == "dots",
+            f"dots={d_dots['detected_host']} oc_qt={d_oc['pa_adapter_hints'].get('quiet_token')!r} env={d_env['detected_host']}",
+        )
+
+        # 19b. v1.4.0: init_workspace 根据 host_agent 自动切 agent_space/agent_native 并保留 desktop 兼容
+        dots_ws = qt / "v14-dots"
+        dots_res = init_workspace.init_workspace(dots_ws, {"starter_pack": "blank", "host_agent": "dots"})
+        dots_sched = common.load_yaml(dots_ws / "config" / "schedule.yaml")
+        manus_ws = qt / "v14-manus"
+        manus_res = init_workspace.init_workspace(manus_ws, {"starter_pack": "blank", "host_agent": "manus"})
+        desk_ws = qt / "v14-desktop"
+        desk_res = init_workspace.init_workspace(desk_ws, {"starter_pack": "blank", "host_agent": "desktop"})
+        check(
+            "19b. v1.4.0: init_workspace 原生 PA 宿主自动跳过桌面启动器且 desktop 保留",
+            dots_sched["visual_space"]["mode"] == "agent_space"
+            and dots_sched["visual_space"]["host_agent"] == "dots"
+            and dots_sched["runner_type"] == "agent_native"
+            and dots_res["launcher_path"] == "" and dots_res["dashboard_path"] == ""
+            and manus_res["launcher_path"] == ""
+            and bool(desk_res["launcher_path"]) and Path(desk_res["dashboard_path"]).is_file(),
+            f"dots_mode={dots_sched['visual_space']['mode']} rt={dots_sched['runner_type']} desk_lp={bool(desk_res['launcher_path'])}",
+        )
+
+        # 19c. v1.4.0: setup_schedule --print-agent-prompt --host 平台专属指令
+        pr_dots = setup_schedule.render_agent_prompt(dots_ws, "am", host="dots")
+        pr_oc = setup_schedule.render_agent_prompt(dots_ws, "am", host="openclaw")
+        pr_manus = setup_schedule.render_agent_prompt(dots_ws, "am", host="manus")
+        pr_qwen = setup_schedule.render_agent_prompt(dots_ws, "am", host="qwenpaw")
+        pr_muse = setup_schedule.render_agent_prompt(dots_ws, "am", host="muse")
+        sub_pr = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "setup_schedule.py"), "--data-dir", str(dots_ws), "--print-agent-prompt", "--host", "openclaw"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        check(
+            "19c. v1.4.0: setup_schedule --host 输出 Dots/OpenClaw/Manus/QwenPaw/Muse 专属指令",
+            ("ChatGPT Space" in pr_dots and "Take over" in pr_dots)
+            and ("HEARTBEAT_OK" in pr_oc and "NO_REPLY" in pr_oc and "canvas" in pr_oc)
+            and ("Scheduled Tasks 2.0" in pr_manus)
+            and ("qwenpaw cron" in pr_qwen)
+            and ("job-radar-hub" in pr_muse and "Always Ask" in pr_muse)
+            and sub_pr.returncode == 0 and "HEARTBEAT_OK" in sub_pr.stdout,
+            f"dots={'ChatGPT Space' in pr_dots} oc={'HEARTBEAT_OK' in pr_oc} manus={'Scheduled Tasks 2.0' in pr_manus} qwen={'qwenpaw cron' in pr_qwen} cli_rc={sub_pr.returncode}",
+        )
+
+        # 19d. v1.4.0: 全平台 PA 新资产、agentskills.io Frontmatter 与 apply_prompt 兼容性
+        pa_files = [
+            SKILL_ROOT / "references" / "personal-agents-adapters.md",
+            SKILL_ROOT / "PERSONAL_AGENT_QUICKSTART.md",
+            SKILL_ROOT / "assets" / "templates" / "personal-agent-space-prompt.template.md",
+        ]
+        pa_ok = all(p.is_file() for p in pa_files)
+        pa_merged = "\n".join(p.read_text(encoding="utf-8") for p in pa_files if p.is_file())
+        must_pa = ("OpenAI Dots", "Meta Muse", "OpenClaw", "Manus", "Claude Cowork", "QwenPaw", "Coze Space", "shift_reports", "seen_urls")
+        miss_pa = [t for t in must_pa if t not in pa_merged]
+        fm_match = _re.match(r"^---\s*\n(.*?)\n---", t_skill, _re.S)
+        fm_data = common.load_yaml(SKILL_ROOT / "assets" / "templates" / "schedule.template.yaml", force_fallback=True)
+        fm_ok = False
+        if fm_match:
+            fm_txt = fm_match.group(1)
+            fm_parsed = common.loads_yaml_fallback(fm_txt)
+            fm_ok = (
+                fm_parsed.get("name") == "job-radar"
+                and len(str(fm_parsed.get("description") or "")) <= 1024
+                and len(str(fm_parsed.get("compatibility") or "")) <= 500
+                and str((fm_parsed.get("metadata") or {}).get("version")) == "1.4.0"
+            )
+        conn_19 = common.connect_db(ap18_dir)
+        p19 = hub_cli.prepare_application(conn_19, ap18_dir, j18["job_key"])
+        conn_19.close()
+        check(
+            "19d. v1.4.0: PA 新资产齐备、agentskills.io Frontmatter 合规与 apply_prompt 通用化",
+            pa_ok and not miss_pa and fm_ok
+            and fm_data.get("visual_space", {}).get("host_agent") == "auto"
+            and p19.get("apply_prompt") == p19.get("muse_apply_prompt")
+            and "Take over / Take control" in p19.get("apply_prompt", ""),
+            f"pa_ok={pa_ok} miss={miss_pa} fm_ok={fm_ok} ap_eq={p19.get('apply_prompt') == p19.get('muse_apply_prompt')}",
+        )
+
     passed = sum(1 for _, ok, _ in results if ok)
     print(f"\nSmoke Summary: {passed}/{len(results)} PASS")
     return 0 if passed == len(results) else 1

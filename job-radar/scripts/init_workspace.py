@@ -32,6 +32,12 @@ from common import (
 )
 
 
+_NATIVE_SPACE_HOSTS = {
+    "dots", "muse", "manus", "openclaw", "claude-cowork",
+    "qwenpaw", "coze", "lingguang", "dots-xhs", "xiaodou", "xiaoyuan",
+}
+
+
 def _deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
     out = dict(base)
     for k, v in (override or {}).items():
@@ -213,6 +219,15 @@ def init_workspace(data_dir: Path, answers: Dict[str, Any], *, force: bool = Fal
         schedule = _deep_merge(schedule, answers["schedule"])
     if isinstance(answers.get("visual_space"), dict):
         schedule["visual_space"] = _deep_merge(schedule.get("visual_space") or {}, answers["visual_space"])
+    vs_cfg = schedule.get("visual_space") if isinstance(schedule.get("visual_space"), dict) else {}
+    host_agent = str(answers.get("host_agent") or vs_cfg.get("host_agent") or "auto").strip().lower() or "auto"
+    vs_cfg["host_agent"] = host_agent
+    if host_agent in _NATIVE_SPACE_HOSTS:
+        if str(vs_cfg.get("mode") or "auto").strip().lower() == "auto":
+            vs_cfg["mode"] = "agent_space"
+        if str(schedule.get("runner_type") or "manual").strip().lower() == "manual":
+            schedule["runner_type"] = "agent_native"
+    schedule["visual_space"] = vs_cfg
 
     resume_profile = load_yaml(TEMPLATES_DIR / "resume-profile.template.yaml")
     if isinstance(answers.get("resume_profile"), dict):
@@ -411,6 +426,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="初始化 Job Radar 用户工作区与 SQLite 数据中枢")
     parser.add_argument("--data-dir", type=Path, default=None)
     parser.add_argument("--from-json", type=Path, default=None)
+    parser.add_argument("--host", default="", help="显式指定宿主 Personal Agent（如 dots/muse/openclaw/manus/claude-cowork/qwenpaw/coze/desktop）")
     parser.add_argument("--defaults", action="store_true", help="使用默认通用聚合包快速初始化")
     parser.add_argument("--force", action="store_true", help="允许覆盖已存在的初始化配置")
     args = parser.parse_args()
@@ -432,6 +448,8 @@ def main() -> int:
     elif not args.defaults:
         parser.print_help()
         return 2
+    if args.host:
+        answers["host_agent"] = args.host.strip().lower()
 
     try:
         res = init_workspace(data_dir, answers, force=args.force)
