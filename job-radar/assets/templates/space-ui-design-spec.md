@@ -1,6 +1,9 @@
 # 岗位数据中枢 · Apple HIG 像素级视觉与组件契约（1:1 对齐 `scripts/ui_builder.py`）
 
-> **最高优先级硬约束**：凡能读取本 Skill 仓库文件的 Personal Agent（Meta Muse、OpenAI Dots、Manus、OpenClaw、Claude Cowork、QwenPaw 等），在构建「岗位数据中枢」前端时**必须优先直接读取 `scripts/ui_builder.py`（L135–L790 CSS & HTML + `build_funnel_svg()`）1:1 复刻视觉样式、配色、排版、圆角与图表结构**，仅把数据读写层接入平台原生 SQLite/后端；**严禁自行改配色、删区块或退化为单列堆叠列表**。
+> **最高优先级硬约束（直接复用代码，严禁重写）**：凡能读取本 Skill 仓库或运行 Python 的 Personal Agent（Meta Muse、OpenAI Dots、Manus、OpenClaw、Claude Cowork、QwenPaw 等），**必须直接复用 `scripts/ui_builder.py` 的现成代码，不要自己重写 HTML/CSS**：
+> - 直接导出完整 6 标签全交互前端：`python "<SKILL_DIR>/scripts/ui_builder.py" export-space --data-dir "<DATA_DIR>" --mode live --out "<SPACE_DIR>/index.html"`
+> - 若平台强制 React/Vue 组件，直接导出原版 CSS 并保持全部类名与 `build_funnel_svg()` 算法不变：`python "<SKILL_DIR>/scripts/ui_builder.py" export-css --out "<SPACE_DIR>/job-radar.css"`
+> - 仅当平台完全无法运行 Python（纯零脚本 Mode P2）时，才按下方 Design Tokens 1:1 复刻；**严禁自行改配色、删区块或退化为单列堆叠列表**。
 
 ---
 

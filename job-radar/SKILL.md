@@ -12,7 +12,7 @@ license: MIT
 compatibility: Requires Python 3.9+ (stdlib core, zero mandatory deps) for Mode P1/A/B/C; zero-script Mode P2/D works in any consumer PA (Dots, Muse, Coze, Lingguang, etc.) and agentskills.io-compatible hosts.
 metadata:
   author: job-radar-community
-  version: "1.4.1"
+  version: "1.5.0"
 ---
 
 # Job Radar · 全平台 Personal Agent 求职侦测、原生空间与安全投递中枢
@@ -42,6 +42,26 @@ metadata:
 | **Mode B（有终端·无浏览器）** | 可跑 Python，但**无浏览器、不能操作桌面**（如默认 Claude Code / Codex / Cursor / Gemini CLI） | T1 内嵌 SPA JSON 抢救 + 可选 L1 代理 + 宿主 `WebSearch` 反查 + **`human_relay.py` 安全收口与人机接力**；投简历生成填表卡 `fill-<job_key>.md` |
 | **Mode C（终端断网/受限沙箱）** | 可跑 Python，但 Shell 无外网或无定时，宿主自身带 `WebFetch`/`WebSearch` | 用宿主联网工具取回正文，喂给 `human_relay.py ingest-text` 入本地库、预筛、刷新 `dashboard.html`；定时改用 GitHub Actions 或手动触发 |
 | **Mode D（纯对话·无电脑/无脚本）** | **不能执行 Python、不能写本地文件、不能操浏览器**（网页版对话助手） | **跳过所有终端命令**，直接按 [agent-capability-fallback.md](./references/agent-capability-fallback.md) 的「纯对话零脚本协议」引导生成《个人求职配置卡》、逐源核查并交付可追加归档表/HTML Artifact |
+
+---
+
+## §0.5 · 前端直接复用与 Apple HIG 视觉铁律（直接执行，严禁自行重写改丑）
+
+1. **第一优先：能复用必须直接复用本仓库代码，严禁重写 HTML/CSS！**
+   - 凡宿主支持托管/预览 HTML 或运行 Python，直接调用 `scripts/ui_builder.py` 产出原版 6 标签全交互前端（**不要另写一套简陋后台**）：
+     - 导出完整 6 标签全交互空间 HTML（存在 `job_hub.db` 时自动预填充实时数据）：
+       `python "<SKILL_DIR>/scripts/ui_builder.py" export-space --data-dir "<DATA_DIR>" --mode live --out "<SPACE_DIR>/index.html"`
+       （也可直接运行 `hub_web.py` 或 `render_report.py`）；
+     - 若平台 Space 强制使用 React / JSX / Vue 组件框架，直接导出原版 CSS 引入并保持全部类名与 `build_funnel_svg()` 双轴 SVG 算法不变，只把数据读写绑定至平台原生后端：
+       `python "<SKILL_DIR>/scripts/ui_builder.py" export-css --out "<SPACE_DIR>/job-radar.css"`
+2. **第二优先：纯零脚本 `Mode P2`（无法运行任何脚本时）必须严格遵守以下内联视觉规格（无需外跳即可照做）**：
+   - **Token**：页面底色 `#f5f5f7`、一级白卡 `#ffffff`（`border-radius: 18px`、`border: 1px solid rgba(0,0,0,.065)`）、二级柔白卡 `#fafafa`（`border-radius: 14px`）、主色苹果蓝 `#0071e3` / 柔蓝底 `#eef5ff`、主字 `#1d1d1f` / 次字 `#6e6e73` / 灰注 `#86868b`、全部按钮/徽标/标签一律全圆角 `border-radius: 999px`、数字加 `tabular-nums`。
+   - **顶栏**：单行毛玻璃（`backdrop-filter: blur(20px)`）+ 左 `Job Radar · 岗位数据中枢` + 中 **Apple 分段胶囊轨道**（浅灰底 `rgba(118,118,128,.12)`，当前页白底悬浮胶囊）+ 右同步圆点胶囊与苹果蓝 `#0071e3` `+ 登记`。
+   - **首页必须同屏包含三段 Bento**：
+     1. 区块 1「待决策队列」：桌面端强制 **`grid-template-columns: repeat(2, minmax(0, 1fr))` 2 列等宽网格**；底部左柔蓝胶囊 `意向投递`（`#eef5ff` / `#0071e3`）+ 白底细边 `标记已投` + 幽灵 `暂不报考`/`编辑`，右 `查看原文 ↗`；
+     2. 区块 2「数据概览」：上半 **4 列当日采集指标**（竖细线分隔 `30px` 数字）+ 下半 **4×2 扁平可点击岗位状态分布**；
+     3. 区块 3 底部 **5:7 双栏 Bento**（`5fr` 左「重点动态与临期提醒」+ `7fr` 右「近 14 日采集与筛选漏斗」左右双 Y 轴 SVG 图）。
+   - **5 条视觉禁止项（违反即视为不合格）**：① 严禁首页顶部放多行「巡检配置」大框（仅留 1 行淡灰小字，配置收进 Tab 4/Tab 6）；② 严禁桌面端将「待决策队列」排成单列通栏堆叠；③ 严禁省略「数据概览」或底部 5:7「重点动态 + 双轴漏斗」；④ 严禁使用深藏青方角按钮（如 `#1e293b`、`6px` 圆角）或卡片左侧粗红竖条装饰；⑤ 严禁把顶部 6 标签画成 6 个独立方框按钮。
 
 ---
 
@@ -92,7 +112,14 @@ metadata:
 
 ---
 
-## 三、每日班次侦测主流程（6 步标准流水线）
+## 三、每日班次侦测主流程（6 步标准流水线 + 严禁偷懒 4 条铁律）
+
+> [!CAUTION]
+> **逐源深挖与严禁偷懒硬约束（必读！违反即视为本班次失败）**
+> 1. **逐个信息源遍历，绝不抽查**：启用了 N 个信息源，就必须逐一打开核查全部 N 个；严禁只扫 1–2 个或靠泛泛搜索凑数就收工。
+> 2. **用尽本宿主武器库，严禁提前甩锅给「待人工复核」**：凡宿主自带云浏览器、`browser` 工具或 Playwright（如 Meta Muse、OpenAI Dots、Manus、OpenClaw、QwenWork、Antigravity），当 T1 产出 `tier3-*.json` 队列后，**必须亲自调用浏览器逐个打开队列中的每个 URL 并通过 `--ingest-queue` 回填**；**严禁跳过自己的浏览器直接运行 `human_relay.py close-pending` 把所有源整批丢给用户人工复核！**
+> 3. **逐条点开公告详情页并拆解全部附件**：发现新招聘公告后，**严禁只扫标题就跳过或下结论**！必须逐条点击进入详情页读取完整专业/学历/届别/政治面貌/截止日期/官网直链；凡带 `.xlsx`/`.xls`/`.docx`/`.pdf` 职位表附件，必须逐份下载并用 `attach_extract.py` + `pre_screen.py`（或浏览器展开）逐行拆表预筛。
+> 4. **如实标注来源与阻断证据**：从真实信息源抓到的岗位严禁冒充 `手动登记`；只有**依次用尽 T1→T2→T3 后**仍被真实验证码（`blocked_captcha`）或登录墙（`blocked_login`）挡住且写明武器阶次与卡点证据的源，才允许进入「待人工复核」。
 
 1. **读活库对齐状态**：运行 `hub_cli.py brief`。
 2. **执行 T1/T2 并发侦测 + SPA 内嵌 JSON 抢救 + 附件拆表 + 确定性预筛**：
@@ -133,7 +160,7 @@ metadata:
 
 ---
 
-## 五、不可逾越的 6 条红线
+## 五、不可逾越的 7 条红线
 
 1. **零编造**：严禁编造任何岗位、专业要求、截止日期或扫描计数；未拆完附件或被登录墙/无浏览器阻断必须实报待核实与接力清单。
 2. **不越权破防**：遇到验证码、人机校验或平台私有签名拦截时，立刻停止并标为 `blocked_captcha`，**严禁尝试破解或绕过**。
@@ -141,3 +168,4 @@ metadata:
 4. **重点亲检不静默淘汰**：命中 `inspect_never_drop` 的岗位永远保留原文与链接送用户亲检。
 5. **已报名单位门禁**：已报名单位及其别名不再重复推新报名，只追踪笔试/面试/准考证/成绩动态。
 6. **提交前人工终审与零经历造假**：协助投简历时**严禁擅自点击最终提交按钮**（必须经用户终审或 `Always Ask` 放行），**严禁虚构任何学历、经历、成绩或证书**。
+7. **逐源深挖、用尽武器、禁止偷懒与代码优先复用**：构建空间优先直接复用 `scripts/ui_builder.py`（`export-space` / `export-css`），严禁重写改丑；每日侦测必须逐个信息源、逐条点开公告详情与附件并用尽宿主自带浏览器/搜索武器，严禁未尝试浏览器就直接整批甩入「待人工复核」。

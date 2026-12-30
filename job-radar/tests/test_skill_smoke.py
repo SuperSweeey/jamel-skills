@@ -1407,7 +1407,7 @@ def main() -> int:
                 fm_parsed.get("name") == "job-radar"
                 and len(str(fm_parsed.get("description") or "")) <= 1024
                 and len(str(fm_parsed.get("compatibility") or "")) <= 500
-                and str((fm_parsed.get("metadata") or {}).get("version")) == "1.4.1"
+                and str((fm_parsed.get("metadata") or {}).get("version")) == "1.5.0"
             )
         conn_19 = common.connect_db(ap18_dir)
         p19 = hub_cli.prepare_application(conn_19, ap18_dir, j18["job_key"])
@@ -1437,6 +1437,72 @@ def main() -> int:
             and "不要清空" in t_mq and "不要清空" in t_pq
             and "space-ui-design-spec.md" in t_skill,
             f"spec_ok={ui_spec_p.is_file()} miss={spec_miss}",
+        )
+
+        # 20a. v1.5.0: ui_builder 直接复用导出 export-space & export-css CLI 与 Python API
+        exp_html_p = qt / "exported-space.html"
+        exp_css_p = qt / "exported-space.css"
+        sub_eh = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "ui_builder.py"), "export-space", "--data-dir", str(ap_dir), "--mode", "live", "--out", str(exp_html_p)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        sub_ec = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "ui_builder.py"), "export-css", "--out", str(exp_css_p)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        eh_txt = exp_html_p.read_text(encoding="utf-8") if exp_html_p.is_file() else ""
+        ec_txt = exp_css_p.read_text(encoding="utf-8") if exp_css_p.is_file() else ""
+        node_20_ok = True
+        if node_bin and eh_txt:
+            sc20 = _re.findall(r"<script([^>]*)>(.*?)</script>", eh_txt, _re.S | _re.I)
+            js20 = qt / "chk20.js"
+            js20.write_text(sc20[2][1], encoding="utf-8")
+            np20 = subprocess.run([node_bin, "--check", str(js20)], capture_output=True, text=True, encoding="utf-8")
+            node_20_ok = (np20.returncode == 0)
+        check(
+            "20a. v1.5.0: ui_builder export-space / export-css 直接复用导出与 JS 校验",
+            sub_eh.returncode == 0 and sub_ec.returncode == 0
+            and "#f5f5f7" in eh_txt and "待决策队列" in eh_txt and "近 14 日采集与筛选漏斗" in eh_txt
+            and "--bg:#f5f5f7" in ec_txt and "<style>" not in ec_txt and node_20_ok,
+            f"eh_rc={sub_eh.returncode} ec_rc={sub_ec.returncode} node_ok={node_20_ok}",
+        )
+
+        # 20b. v1.5.0: verify_shift 反偷懒告警 laziness_warnings（兼容 ok=True）
+        lz_dir = qt / "v15-lazy"
+        init_workspace.init_workspace(lz_dir, {"starter_pack": "blank"})
+        conn_lz = common.connect_db(lz_dir)
+        hub_cli.add_source(conn_lz, lz_dir, name="测试站A", url="https://a.example.com/jobs")
+        hub_cli.add_source(conn_lz, lz_dir, name="测试站B", url="https://b.example.com/jobs")
+        conn_lz.executemany(
+            "INSERT INTO crawl_ledger (run_id, date, shift, source_key, source_name, priority_tier, weapon_used, disposition, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                ("r#1", "2026-12-30", "am", r["source_key"], r["name"], "top2", "T1", "blocked_no_browser", common.now_iso())
+                for r in conn_lz.execute("SELECT source_key, name FROM sources WHERE active = 1").fetchall()
+            ],
+        )
+        conn_lz.commit()
+        conn_lz.close()
+        vs_lz = verify_shift.verify_shift(lz_dir, "2026-12-30", "am")
+        check(
+            "20b. v1.5.0: verify_shift 全部源跳过浏览器时输出 laziness_warnings（保留 ok=True）",
+            vs_lz["ok"] is True and any("blocked_no_browser" in w for w in (vs_lz.get("laziness_warnings") or [])),
+            f"ok={vs_lz['ok']} warn={vs_lz.get('laziness_warnings')}",
+        )
+
+        # 20c. v1.5.0: SKILL.md 内联直接复用/像素级视觉约束/反偷懒 7 条红线
+        inline_tokens = (
+            "export-space", "export-css", "#f5f5f7", "#0071e3", "#eef5ff",
+            "repeat(2, minmax(0, 1fr))", "5:7", "#1e293b",
+            "严禁偷懒", "逐条点击进入详情页", "不可逾越的 7 条红线", "blocked_no_browser",
+        )
+        miss_inline = [tk for tk in inline_tokens if tk not in t_skill]
+        check(
+            "20c. v1.5.0: SKILL.md 内联代码复用、视觉规格与反偷懒 7 条红线 + 模板同步",
+            not miss_inline
+            and "Anti-Laziness Hard Gate" in t_muse
+            and "Anti-Laziness Hard Gate" in t_pa_prompt
+            and "严禁偷懒跳过浏览器" in t_shift,
+            f"miss={miss_inline}",
         )
 
     passed = sum(1 for _, ok, _ in results if ok)

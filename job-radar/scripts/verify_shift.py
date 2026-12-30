@@ -94,6 +94,29 @@ def verify_shift(data_dir: Path, date_s: str, shift: str) -> Dict[str, Any]:
             if effective_markers and (skey in unresolved_keys or skey not in resolved_queue_keys):
                 unresolved_markers.append(f"{skey}: markers={effective_markers}")
 
+    laziness_warnings: List[str] = []
+    latest_disps: Dict[str, str] = {}
+    for skey, rows in ledger_by_key.items():
+        if rows:
+            latest_disps[skey] = str(rows[-1].get("disposition") or "")
+        for r in rows:
+            af = int(r.get("attachments_found") or 0)
+            ap = int(r.get("attachments_parsed") or 0)
+            ao = int(r.get("attachments_needs_ocr") or 0)
+            if str(r.get("disposition") or "") == "ok" and af > (ap + ao):
+                laziness_warnings.append(
+                    f"{skey}: 发现 {af} 份附件，仅拆解 {ap} 份（待OCR {ao} 份），请逐份下载拆表后再汇总。"
+                )
+    if (
+        t3_enabled
+        and len(active_sources) >= 2
+        and len(latest_disps) >= len(active_sources)
+        and all(latest_disps.get(k) == "blocked_no_browser" for k in active_sources)
+    ):
+        laziness_warnings.append(
+            "全部启用源均被标为 blocked_no_browser 且未执行 T3 浏览器补抓：若宿主自带云浏览器/browser 工具/Playwright，严禁偷懒跳过 T3 直接整批甩给待人工复核！"
+        )
+
     passed = not (missing_sources or unresolved_queue or unresolved_markers)
     return {
         "ok": passed,
@@ -104,6 +127,7 @@ def verify_shift(data_dir: Path, date_s: str, shift: str) -> Dict[str, Any]:
         "missing_sources": missing_sources,
         "unresolved_queue": unresolved_queue,
         "unresolved_markers": unresolved_markers,
+        "laziness_warnings": laziness_warnings,
     }
 
 

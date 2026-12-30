@@ -7,10 +7,10 @@
 2. 运行 Tier 1/Tier 2 并发侦测与附件确定性预筛（请根据当前时间段替换 `--shift`，如 `am` / `pm` / `night`）：
    `python "{{SKILL_DIR}}/scripts/probe_runner.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
 3. 若产出目录 `{{DATA_DIR}}/reports/queues/` 存在未闭环的 `tier3-*.json` 或 `tier4-*.json`：
-   - 按照 `SKILL.md` §0 与 `references/agent-capability-fallback.md` 调用当前宿主允许的浏览器工具补抓队列链接（严禁在非隔离目录落盘下载，用完关闭标签页）；
-   - 将结果写入临时 JSON 并回填：
+   - **严禁偷懒跳过浏览器直接甩给人工！** 若当前宿主拥有云浏览器 / `browser` 工具 / Playwright，**必须逐一打开队列中的每一个网址**，并**逐条点击进入新招聘公告详情页、下载并拆解全部 `.xlsx/.xls/.docx/.pdf` 附件**提取完整专业/学历/届别/截止日期（严禁只扫标题或抽查 1–2 个站点，严禁把抓到的岗位冒充 `手动登记`）；
+   - 将真实逐条采集结果写入临时 JSON 并回填：
      `python "{{SKILL_DIR}}/scripts/probe_runner.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}} --ingest-queue <result.json>`
-   - 若当前宿主无浏览器工具或未授权 T4，必须调用规范收口命令写入终态（`blocked_no_browser` / `disabled`）并生成待人工复核清单，严禁悬空或假装已扫：
+   - **仅当宿主确实没有任何浏览器工具、或依次用尽 T1→T2→T3 后仍被真实验证码/登录墙阻断时**，才允许调用规范收口命令写入真实终态并生成待人工复核清单（严禁悬空或假装已扫）：
      `python "{{SKILL_DIR}}/scripts/human_relay.py" --data-dir "{{DATA_DIR}}" close-pending --shift {{SHIFT}}`
 4. 执行班次清队硬校验（退出码非 0 严禁宣称成功）：
    `python "{{SKILL_DIR}}/scripts/verify_shift.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`

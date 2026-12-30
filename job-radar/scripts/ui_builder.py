@@ -1833,3 +1833,110 @@ def render_hub_html(
         lambda m: repl[m.group(1)],
         _UNIFIED_HTML_TEMPLATE,
     )
+
+
+def extract_css_block() -> str:
+    """精确提取 Apple HIG 内置样式表（不含 <style> 标签），供 React/Vite/Vue 空间直接复用。"""
+    m = re.search(r"<style>(.*?)</style>", _UNIFIED_HTML_TEMPLATE, re.S | re.I)
+    if not m:
+        raise RuntimeError("未在 ui_builder 模板中找到 <style> 样式块")
+    return m.group(1).strip() + "\n"
+
+
+def export_space_html(
+    data_dir: Optional[Any] = None,
+    *,
+    mode: str = "live",
+    default_port: int = 8765,
+) -> str:
+    """导出完整 6 标签 Apple HIG 空间 HTML，供各类 Personal Agent 直接挂载复用（严禁重写）。"""
+    from pathlib import Path
+
+    payload: Dict[str, Any] = {
+        "generated_at": "",
+        "overview": {},
+        "jobs": [],
+        "sources": [],
+        "applied_units": [],
+        "ledger": [],
+        "reports": [],
+        "daily_funnel": [],
+        "relay_tasks": [],
+        "sync_doc_md": "",
+        "recent_actions": [],
+        "applied_event_ids": [],
+    }
+    sync_token = ""
+    if data_dir is not None:
+        dd = Path(data_dir).expanduser().resolve()
+        if (dd / "data" / "job_hub.db").is_file():
+            import sys as _sys
+            sdir = str(Path(__file__).resolve().parent)
+            if sdir not in _sys.path:
+                _sys.path.insert(0, sdir)
+            import co_manage
+            import common
+            import render_report
+
+            conn = common.connect_db(dd)
+            try:
+                payload = render_report._collect_dashboard_payload(conn, dd)
+            finally:
+                conn.close()
+            sync_token = co_manage.get_or_create_sync_token(dd)
+    funnel_svg = build_funnel_svg(payload.get("daily_funnel") or [])
+    return render_hub_html(
+        mode="live" if mode == "live" else "static",
+        initial_payload=payload,
+        funnel_svg=funnel_svg,
+        sync_token=sync_token,
+        default_port=default_port,
+    )
+
+
+def main() -> int:
+    import argparse
+    import sys as _sys
+    from pathlib import Path
+
+    sdir = str(Path(__file__).resolve().parent)
+    if sdir not in _sys.path:
+        _sys.path.insert(0, sdir)
+    from common import configure_utf8_stdio
+
+    configure_utf8_stdio()
+    parser = argparse.ArgumentParser(description="Job Radar 统一 Apple HIG 前端直接导出工具（供空间直接复用）")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_space = sub.add_parser("export-space", help="导出完整 6 标签全交互 HTML")
+    p_space.add_argument("--data-dir", type=Path, default=None, help="可选：已初始化工作区目录（存在 DB 时预填充数据）")
+    p_space.add_argument("--mode", choices=["live", "static"], default="live", help="live 对接 /api/*；static 离线双模式")
+    p_space.add_argument("--port", type=int, default=8765)
+    p_space.add_argument("--out", type=Path, default=None, help="输出 HTML 文件路径（留空打印至 stdout）")
+
+    p_css = sub.add_parser("export-css", help="仅导出 Apple HIG 原版 CSS 供 React/Vue 空间直接引入")
+    p_css.add_argument("--out", type=Path, default=None, help="输出 CSS 文件路径（留空打印至 stdout）")
+
+    args = parser.parse_args()
+    if args.cmd == "export-css":
+        css = extract_css_block()
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(css, encoding="utf-8")
+            print(json.dumps({"ok": True, "css_path": str(args.out), "bytes": len(css.encode("utf-8"))}, ensure_ascii=False))
+        else:
+            _sys.stdout.write(css)
+        return 0
+
+    out_html = export_space_html(args.data_dir, mode=args.mode, default_port=args.port)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(out_html, encoding="utf-8")
+        print(json.dumps({"ok": True, "html_path": str(args.out), "bytes": len(out_html.encode("utf-8"))}, ensure_ascii=False))
+    else:
+        _sys.stdout.write(out_html)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -42,9 +42,14 @@ CRITICAL PRIVACY & MODE RULES:
 - Focus-Track Protection (`inspect_never_drop`): never silently drop focus-track jobs; keep original requirement text and official link for human review.
 - Use 20-row default pagination and compact summaries. Zero fabrication: mark `blocked_captcha` or `blocked_login` honestly when challenged; NEVER attempt to bypass CAPTCHAs.
 - Calm, professional copy everywhere (no battle/combat wording).
+- **Anti-Laziness Hard Gate (MANDATORY)**:
+  - Check ALL enabled sources ONE BY ONE (never sample only 1–2 sites or rely on generic search).
+  - Exhaust ALL weapons available in your runtime (T1 HTTP/RSS → T2 public proxy/search → **T3 your own cloud/built-in browser**) BEFORE marking any source blocked. If you have a browser, NEVER skip T3 and dump sources straight into「待人工复核」via `close-pending`!
+  - Click INTO every new recruitment announcement detail page to read full major/education/cohort/deadline/official URL requirements, and download & parse every `.xlsx`/`.xls`/`.docx`/`.pdf` position-table attachment—NEVER stop at headlines alone!
+  - Record real source names/URLs honestly (NEVER label scraped jobs as `手动登记`). Only sources genuinely blocked by CAPTCHA (`blocked_captcha`) or login wall (`blocked_login`) after T1→T2→T3 attempts may enter「待人工复核」.
 
-3. Apple HIG Minimalist 6-Tab UI (STRICT 1:1 FIDELITY with `scripts/ui_builder.py` & `assets/templates/space-ui-design-spec.md`):
-- **MANDATORY**: If you can read this repository, load `scripts/ui_builder.py` (L135–L790 CSS/HTML + `build_funnel_svg()`) and `assets/templates/space-ui-design-spec.md` FIRST and replicate the exact CSS tokens, spacing, segmented navbar, card grids, and dual-axis chart verbatim—do NOT invent a different layout or color scheme!
+3. Apple HIG Minimalist 6-Tab UI (REUSE `scripts/ui_builder.py` DIRECTLY — STRICT 1:1 FIDELITY with `assets/templates/space-ui-design-spec.md`):
+- **DIRECT REUSE FIRST (DO NOT REWRITE HTML/CSS)**: If you can run Python, run `python scripts/ui_builder.py export-space --data-dir "<DATA_DIR>" --mode live --out "<SPACE_DIR>/index.html"` (or `export-css --out "<SPACE_DIR>/job-radar.css"` for React/Vue Spaces) to reuse the exact built-in Apple HIG frontend and `build_funnel_svg()`. Only hand-build components in pure zero-script mode—never invent a different layout or color scheme!
 - **Exact Design Tokens**: canvas `--bg: #f5f5f7`, cards `--surface: #ffffff` (`border-radius: 18px`, `border: 1px solid rgba(0,0,0,.065)`, `box-shadow: 0 1px 2px rgba(0,0,0,.025), 0 8px 24px rgba(0,0,0,.032)`), sub-cards `--surface-soft: #fafafa` (`border-radius: 14px`), primary accent Apple Blue `#0071e3`, soft tint `#eef5ff`, text `#1d1d1f` / `#6e6e73` / `#86868b`, dots `#34c759` / `#ff9500` / `#ff3b30` / `#0071e3`, ALL buttons/pills/badges `border-radius: 999px`, `font-variant-numeric: tabular-nums`, no external CDNs.
 - **Sticky Frosted Top Navbar**: single-line `backdrop-filter: saturate(180%) blur(20px)` on `rgba(245,245,247,.84)`; left `Job Radar` + muted `岗位数据中枢`; center **Apple Segmented Control** track (`rgba(118,118,128,.12)`, `padding: 3px`, `border-radius: 999px`, active tab `#ffffff` floating pill); right sync-status dot pill + blue `#0071e3` `+ 登记` pill button. Below navbar: only ONE subtle muted `page-meta` line (`12px`).
 - **6 Tabs**:
