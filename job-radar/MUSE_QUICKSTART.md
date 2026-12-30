@@ -42,4 +42,14 @@
 
 ---
 
-> 更多细节见：[muse-native-integration.md](./references/muse-native-integration.md)（原生空间融合规范）｜[resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（简历与安全网申全流程）｜[privacy-and-compliance.md](./references/privacy-and-compliance.md)（L1/L2/L3 隐私分级）。
+## 方式 D：已有空间样式偏离？一键无损升级为 Apple HIG 极简风
+
+如果 Muse 建出来的空间和设计稿不一样（例如变成单列堆叠、深蓝方角按钮、首页顶部放了一大块配置文字或缺少数据概览与双轴漏斗图），**直接复制下面这句发给 Muse（保留全部现有数据库记录，绝不清空数据）**：
+
+```text
+请保留现有岗位、信息源、配置和已投追踪的全部数据库记录不要清空！请重新读取仓库里的 scripts/ui_builder.py（CSS 与 HTML + build_funnel_svg）和 assets/templates/space-ui-design-spec.md，严格 1:1 复刻 Apple HIG 界面改造「岗位数据中枢」前端：① 页面底色 #f5f5f7，单行毛玻璃顶栏 + 中间 Apple 分段胶囊轨道导航（不要独立方框）+ 右上角状态圆点与苹果蓝 #0071e3「+ 登记」按钮；② 移除首页顶部多行「巡检配置」大框（仅留 1 行淡灰小字，配置收进信息源管理/巡检归档）；③ 首页必须同屏包含三段 Bento：区块 1「待决策队列」桌面端 2 列等宽网格（#eef5ff/#0071e3 柔蓝全圆角胶囊「意向投递」按钮，不要深藏青方按钮或粗红左边框）→ 区块 2「数据概览」（上半 4 列当日采集指标 + 下半 4×2 可点击状态分布）→ 区块 3 底部 5:7 双栏（「重点动态与临期提醒」+「近 14 日采集与筛选漏斗」双 Y 轴图表）。
+```
+
+---
+
+> 更多细节见：[muse-native-integration.md](./references/muse-native-integration.md)（原生空间融合规范）｜[space-ui-design-spec.md](./assets/templates/space-ui-design-spec.md)（1:1 视觉契约）｜[resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（简历与安全网申全流程）｜[privacy-and-compliance.md](./references/privacy-and-compliance.md)（L1/L2/L3 隐私分级）。

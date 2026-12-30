@@ -42,7 +42,7 @@
    - 用简洁清单回显全部条件、信息源清单、定时时间与空间隐私策略，**等用户明确回复「确认」后**再落盘并创建空间。
 4. **初始化数据与自动创建私有空间（`job-radar-hub`）**：
    - 若为 **Mode M1**：先运行 `python scripts/init_workspace.py --data-dir "<DATA_DIR>" --from-json "<answers.json>"` 生成脱敏配置、SQLite 库与 `apply-kit/resume_profile.yaml`；
-   - 按 [muse-space-prompt.template.md](../assets/templates/muse-space-prompt.template.md) 规格**直接创建并固定**全栈私有 Space（显示名「`岗位数据中枢`」，slug `job-radar-hub`，Apple HIG 极简 Bento 6 标签风格，**严禁开启公开分享链接**）。
+   - 按 [muse-space-prompt.template.md](../assets/templates/muse-space-prompt.template.md) 与 **[space-ui-design-spec.md](../assets/templates/space-ui-design-spec.md)（强制 1:1 复刻 `scripts/ui_builder.py` 的 CSS 变量、分段胶囊导航、2 列待决策网格、4 列+4×2 数据概览和 5:7 双轴漏斗图，严禁自行换色、改单列或在首页顶部放多行配置大框）** 规格**直接创建并固定**全栈私有 Space（显示名「`岗位数据中枢`」，slug `job-radar-hub`，**严禁开启公开分享链接**）。
 5. **注册原生后台定时与长期记忆**：
    - 使用 Muse 原生 Cron / `/loop` 按用户确认的 `mode`、`times` 与 `Asia/Shanghai` 时区注册每日自动侦测任务（无声写入空间，有新增「明确符合 / 重点亲检」才发摘要提醒）；
    - 将「开口先读空间活库 / 不覆盖人工锁定状态 / 已报名单位门禁 / 重点赛道不静默淘汰 / 投递提交前必须 Always Ask 人工终审 / 严禁把 L3 写入空间或记忆」写入持久记忆与 Goals。

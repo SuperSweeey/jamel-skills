@@ -1407,7 +1407,7 @@ def main() -> int:
                 fm_parsed.get("name") == "job-radar"
                 and len(str(fm_parsed.get("description") or "")) <= 1024
                 and len(str(fm_parsed.get("compatibility") or "")) <= 500
-                and str((fm_parsed.get("metadata") or {}).get("version")) == "1.4.0"
+                and str((fm_parsed.get("metadata") or {}).get("version")) == "1.4.1"
             )
         conn_19 = common.connect_db(ap18_dir)
         p19 = hub_cli.prepare_application(conn_19, ap18_dir, j18["job_key"])
@@ -1419,6 +1419,24 @@ def main() -> int:
             and p19.get("apply_prompt") == p19.get("muse_apply_prompt")
             and "Take over / Take control" in p19.get("apply_prompt", ""),
             f"pa_ok={pa_ok} miss={miss_pa} fm_ok={fm_ok} ap_eq={p19.get('apply_prompt') == p19.get('muse_apply_prompt')}",
+        )
+
+        # 19e. v1.4.1: Apple HIG 1:1 视觉契约、双提示词强制复刻与一键无损换肤口令
+        ui_spec_p = SKILL_ROOT / "assets" / "templates" / "space-ui-design-spec.md"
+        ui_spec_txt = ui_spec_p.read_text(encoding="utf-8") if ui_spec_p.is_file() else ""
+        t_pa_prompt = (SKILL_ROOT / "assets" / "templates" / "personal-agent-space-prompt.template.md").read_text(encoding="utf-8")
+        t_mq = (SKILL_ROOT / "MUSE_QUICKSTART.md").read_text(encoding="utf-8")
+        t_pq = (SKILL_ROOT / "PERSONAL_AGENT_QUICKSTART.md").read_text(encoding="utf-8")
+        spec_tokens = ("#f5f5f7", "#0071e3", "#eef5ff", "repeat(2,", "repeat(4,", "5fr", "7fr", "999px", "build_funnel_svg")
+        spec_miss = [tk for tk in spec_tokens if tk not in ui_spec_txt]
+        check(
+            "19e. v1.4.1: space-ui-design-spec 像素契约、双端词条 STRICT DO NOT 与无损换肤口令",
+            ui_spec_p.is_file() and not spec_miss
+            and "space-ui-design-spec.md" in t_muse and "ui_builder.py" in t_muse and "STRICT DO NOT" in t_muse
+            and "space-ui-design-spec.md" in t_pa_prompt and "ui_builder.py" in t_pa_prompt and "STRICT DO NOT" in t_pa_prompt
+            and "不要清空" in t_mq and "不要清空" in t_pq
+            and "space-ui-design-spec.md" in t_skill,
+            f"spec_ok={ui_spec_p.is_file()} miss={spec_miss}",
         )
 
     passed = sum(1 for _, ok, _ in results if ok)

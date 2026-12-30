@@ -43,14 +43,26 @@ CRITICAL PRIVACY & MODE RULES:
 - Use 20-row default pagination and compact summaries. Zero fabrication: mark `blocked_captcha` or `blocked_login` honestly when challenged; NEVER attempt to bypass CAPTCHAs.
 - Calm, professional copy everywhere (no battle/combat wording).
 
-3. Apple HIG Minimalist 6-Tab UI:
-- Neutral `#f5f5f7` canvas, crisp white `#ffffff` Bento cards, single-line top navigation, no external CDNs:
-  1) 首页 (default): 「待决策队列」cards (意向投递 / 标记已投 / 暂不报考 / 编辑 / 查看原文 ↗) + 「数据概览」 (4-col 当日采集指标 + flat 4×2 岗位状态分布) + bottom split 「重点动态与临期提醒」 & 「近 14 日采集与筛选漏斗」(dual-axis aligned).
-  2) 全部岗位: filter pills, search, verdict/track/sort, 20/50 pagination, inline 9-state dropdown, + 手动登记岗位, and 「准备投递 / 复制投递指令」 on 待投递 rows.
+3. Apple HIG Minimalist 6-Tab UI (STRICT 1:1 FIDELITY with `scripts/ui_builder.py` & `assets/templates/space-ui-design-spec.md`):
+- **MANDATORY**: If you can read this repository, load `scripts/ui_builder.py` (L135–L790 CSS/HTML + `build_funnel_svg()`) and `assets/templates/space-ui-design-spec.md` FIRST and replicate the exact CSS tokens, spacing, segmented navbar, card grids, and dual-axis chart verbatim—do NOT invent a different layout or color scheme!
+- **Exact Design Tokens**: canvas `--bg: #f5f5f7`, cards `--surface: #ffffff` (`border-radius: 18px`, `border: 1px solid rgba(0,0,0,.065)`, `box-shadow: 0 1px 2px rgba(0,0,0,.025), 0 8px 24px rgba(0,0,0,.032)`), sub-cards `--surface-soft: #fafafa` (`border-radius: 14px`), primary accent Apple Blue `#0071e3`, soft tint `#eef5ff`, text `#1d1d1f` / `#6e6e73` / `#86868b`, dots `#34c759` / `#ff9500` / `#ff3b30` / `#0071e3`, ALL buttons/pills/badges `border-radius: 999px`, `font-variant-numeric: tabular-nums`, no external CDNs.
+- **Sticky Frosted Top Navbar**: single-line `backdrop-filter: saturate(180%) blur(20px)` on `rgba(245,245,247,.84)`; left `Job Radar` + muted `岗位数据中枢`; center **Apple Segmented Control** track (`rgba(118,118,128,.12)`, `padding: 3px`, `border-radius: 999px`, active tab `#ffffff` floating pill); right sync-status dot pill + blue `#0071e3` `+ 登记` pill button. Below navbar: only ONE subtle muted `page-meta` line (`12px`).
+- **6 Tabs**:
+  1) 首页 (default — MUST render ALL 3 Bento sections on initial screen):
+     - Section A: 「待决策队列」card (`N 项待评估` chip) with desktop **2-column equal grid** (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;`) of `.dcard` items: top unit/deadline, bold title, dot verdict/priority tags, major line, bottom hairline with soft-blue pill `意向投递` (`#eef5ff` / `#0071e3`), white outline pill `标记已投`, ghost `暂不报考` / `编辑`, and right text link `查看原文 ↗`.
+     - Section B: 「数据概览」card — top `当日采集指标` **4-column horizontal row** with vertical dividers (`30px` numbers); thin horizontal divider; bottom `岗位状态分布` flat **4×2 clickable grid** (8 items with colored dots + `24px` numbers — clicking filters 全部岗位).
+     - Section C: Bottom **5:7 two-column Bento split** (`grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px;`) — left 「重点动态与临期提醒」; right 「近 14 日采集与筛选漏斗」 **dual-Y-axis SVG chart** (light-blue bars `公告(左轴)` + blue line `核查(左轴)` + green line `符合转化(右轴)`).
+  2) 全部岗位: black-active filter pills, search, verdict/track/sort, 20/50 pagination, hairline table with inline 9-state dropdown, + 手动登记岗位, and 「准备投递 / 复制投递指令」 pill on 待投递 rows.
   3) 已投追踪: add applied unit with aliases, inline 10-state progress dropdown, edit/remove.
-  4) 信息源管理: probe & add custom URLs/RSS/keywords, inline priority (`top1`/`top2`/`top3`), enable/disable toggle, health & failure count.
+  4) 信息源管理: probe & add custom URLs/RSS/keywords, inline priority (`top1`/`top2`/`top3`), enable/disable toggle, health & failure count, plus profile/schedule summary card here (NOT on Home).
   5) 待人工复核: blocked/dynamic sources with direct links and 「粘贴正文补录」 modal.
-  6) 巡检归档: human-agent sync summary (`USER_SYNC`), daily shift reports, and `crawl_ledger` audit log.
+  6) 巡检归档: human-agent sync summary (`USER_SYNC` dark `#1d1d1f` code block), daily shift reports, and `crawl_ledger` audit log.
+- **STRICT DO NOTs (5 Hard Visual Bans)**:
+  1) DO NOT put a large multi-line「巡检配置」box at the top of 首页 (keep only a 1-line muted `page-meta`; put detailed config in Tab 4/Tab 6).
+  2) DO NOT stack「待决策队列」in a single full-width column on desktop (MUST be `repeat(2, minmax(0, 1fr))` 2-col grid).
+  3) DO NOT omit「数据概览」(4-col row + 4×2 grid) or the bottom 5:7「重点动态 + 近 14 日双轴漏斗」on 首页.
+  4) DO NOT use dark navy/slate rectangular buttons (e.g. `#1e293b`, `6px` radius) or thick red left card borders (use `999px` pills and soft Apple Blue `#eef5ff` / `#0071e3`).
+  5) DO NOT render the 6 top tabs as separate outlined boxes (MUST use the Apple Segmented Control capsule track).
 
 4. Quiet Recurring Schedule & Safe Resume Application Workflow:
 - Schedule recurring background scans at my confirmed times (defaulting to read-only scanning that preserves task continuity across runs). Keep quiet when there are NO new eligible/focus jobs and NO urgent deadline/blocker alerts (on OpenClaw heartbeat tasks, reply strictly `HEARTBEAT_OK` / `NO_REPLY`).

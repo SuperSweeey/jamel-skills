@@ -12,7 +12,7 @@ license: MIT
 compatibility: Requires Python 3.9+ (stdlib core, zero mandatory deps) for Mode P1/A/B/C; zero-script Mode P2/D works in any consumer PA (Dots, Muse, Coze, Lingguang, etc.) and agentskills.io-compatible hosts.
 metadata:
   author: job-radar-community
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # Job Radar · 全平台 Personal Agent 求职侦测、原生空间与安全投递中枢
@@ -21,7 +21,7 @@ metadata:
 > **给所有 AI Agent / Personal Agent 的立即执行协议（下载/读取后立刻主动启动，严禁被动等待）**
 >
 > **严禁**在下载或读取本 Skill 后只回复“已下载完成，请问有什么需要”就停下来等用户催促。你**必须在下载/读取后的同一轮回复中主动推进**：
-> 1. **自动识别宿主**：如果你是 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw / QwenWork、扣子空间（Coze Space）、蚂蚁灵光 2.0、小红书点点** 等原生空间 Personal Agent，立即进入 **`Mode P`（兼容旧称 `Mode M`）**，静默加载 [personal-agents-adapters.md](./references/personal-agents-adapters.md)、[personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md)（Meta Muse 同时参考 [muse-native-integration.md](./references/muse-native-integration.md)）与 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（**不交付本地 `.html` / `.bat` / 系统计划任务**）；若为桌面/终端 Coding Agent，先静默运行 `doctor.py --host auto` 检测宿主与可用武器；
+> 1. **自动识别宿主**：如果你是 **OpenAI Dots、Meta Muse、Manus、OpenClaw、Claude Cowork、QwenPaw / QwenWork、扣子空间（Coze Space）、蚂蚁灵光 2.0、小红书点点** 等原生空间 Personal Agent，立即进入 **`Mode P`（兼容旧称 `Mode M`）**，静默加载 [personal-agents-adapters.md](./references/personal-agents-adapters.md)、[personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md)、**[space-ui-design-spec.md](./assets/templates/space-ui-design-spec.md)（建空间必读，1:1 复刻 `scripts/ui_builder.py` Apple HIG 视觉样式与双轴漏斗图，严禁自由发挥）**（Meta Muse 同时参考 [muse-native-integration.md](./references/muse-native-integration.md)）与 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)（**不交付本地 `.html` / `.bat` / 系统计划任务**）；若为桌面/终端 Coding Agent，先静默运行 `doctor.py --host auto` 检测宿主与可用武器；
 > 2. **立刻主动开口提问**：若尚未初始化用户配置（无 `config/profile.yaml` 或无 `job-radar-hub` 空间），**就在本轮回复里直接用简洁清晰的编号清单发起首次配置提问**：① 学历、毕业届别、专业（代码不确定可只写专业名）；② 意向城市、一票否决/例外白名单、重点亲检赛道、已投单位及别名；③ 默认 9 个公开聚合平台勾选与按报考倾向推荐官网；④ 每日巡检频率与时间点；⑤ 可选：是否顺手准备 L2 脱敏简历素材库（提醒**严禁发身份证号、手机号、邮箱、密码等 L3 极密信息**）。并在末尾告知用户：“回复后我会先回显清单给你确认，你确认后我就自动建好私有空间并开始巡检。”
 
 本 Skill 将「**全平台 Personal Agent 原生空间融合** + 四阶自适应武器库侦测 + 附件确定性拆表 + 个人条件预筛 + 永久岗位数据中枢 + **安全简历定制与半自动投递闭环**」封装为跨平台、跨 Agent 通用工作流。
@@ -60,7 +60,7 @@ metadata:
    - ④ **四阶武器选择**：结合宿主模式与 `doctor.py` 结果说明 T1–T4 各自能力（[weapons-playbook.md](./references/weapons-playbook.md)），让用户拍板开启哪些（T4 默认关闭，无桌面权限直接跳过）；
    - ⑤ **每日定时频率与时间点**：问清频率（每天 / 每 N 天 / 仅工作日 / 仅手动）与每天几点执行（如 `10:00` 与 `16:30`）；
    - ⑥ **可视化空间、人机共管与通知偏好**：
-     - **若宿主是 Personal Agent（Mode P / 兼容 Mode M，如 OpenAI Dots / Meta Muse / Manus / OpenClaw / Claude Cowork / QwenPaw / 扣子空间）**：**不要交付本地 `dashboard.html` 或 `.bat` 启动器**！直接按 [personal-agents-adapters.md](./references/personal-agents-adapters.md) 与 [personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md)（Meta Muse 可配合 [muse-native-integration.md](./references/muse-native-integration.md)）创建并固定仅本人私有的原生空间「**岗位数据中枢**」（slug: `job-radar-hub`），接入原生静默定时与长期记忆；
+     - **若宿主是 Personal Agent（Mode P / 兼容 Mode M，如 OpenAI Dots / Meta Muse / Manus / OpenClaw / Claude Cowork / QwenPaw / 扣子空间）**：**不要交付本地 `dashboard.html` 或 `.bat` 启动器**！直接按 [personal-agents-adapters.md](./references/personal-agents-adapters.md)、[personal-agent-space-prompt.template.md](./assets/templates/personal-agent-space-prompt.template.md) 与 **[space-ui-design-spec.md](./assets/templates/space-ui-design-spec.md)（强制 1:1 复刻 `scripts/ui_builder.py` CSS Token、毛玻璃分段导航、2 列待决策网格、4 列+4×2 数据概览及 5:7 双轴漏斗图，严禁改成单列堆叠或顶部巡检配置大卡片）**（Meta Muse 可配合 [muse-native-integration.md](./references/muse-native-integration.md)）创建并固定仅本人私有的原生空间「**岗位数据中枢**」（slug: `job-radar-hub`），接入原生静默定时与长期记忆；
      - 其他桌面/CLI 环境默认每次爬完刷新全交互 `reports/dashboard.html`（内置目录直写绑定与导出同步包），并提示用户可直接双击 `DATA_DIR/打开岗位中枢.bat`（macOS/Linux 双击 `open-job-radar.command`）零代码开启实时交互同步；同时询问是否需要 Webhook 推送。
    - ⑦ **简历与网申资料包（可选，用于后续投简历闭环）**：
      - 询问用户是否顺手初始化 **L2 脱敏简历素材库**（`DATA_DIR/apply-kit/resume_profile.yaml`：教育、实习/项目、技能证书、开放题底稿，详参 [resume-and-apply-guide.md](./references/resume-and-apply-guide.md)）；**严禁让用户在聊天里直接粘贴身份证号、手机号、密码等 L3 极密信息**。
