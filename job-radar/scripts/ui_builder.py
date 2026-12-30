@@ -700,7 +700,7 @@ _UNIFIED_HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="field"><label>专业要求</label><input id="jeMajor" placeholder="填写专业要求或学科代码" /></div>
     <div class="field"><label>个人备注（同步至 USER_SYNC.md，自动巡检不覆盖）</label><textarea id="jeNote" rows="3" placeholder="记录简历版本、内推信息、笔试时间或放弃原因..."></textarea></div>
     <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;">
-      <button class="sm tint" onclick="copyApplyPrompt(editJobKey)">复制投递指令</button>
+      <button class="sm tint" onclick="copyEditJobApplyPrompt()">复制投递指令</button>
       <div class="row" style="margin:0;">
         <button onclick="closeModal('jobEditModal')">取消</button>
         <button class="primary" onclick="saveJobEdit()">保存并同步</button>
@@ -1732,6 +1732,7 @@ _UNIFIED_HTML_TEMPLATE = r"""<!DOCTYPE html>
     const r = await apiReq('/api/refresh-dashboard', 'POST', {});
     toast('已刷新离线看板：' + (r.dashboard_path||''));
   };
+  window.copyEditJobApplyPrompt = () => copyApplyPrompt(editJobKey);
   window.copyApplyPrompt = async key => {
     const j = state.jobs.find(x => x.job_key === key);
     if (!j) return;

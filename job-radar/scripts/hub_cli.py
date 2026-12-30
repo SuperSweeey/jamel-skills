@@ -678,6 +678,20 @@ def _ensure_applied_unit_row(conn: sqlite3.Connection, unit_name: str, latest_pr
     return ukey
 
 
+_STATUS_ALIASES = {
+    "意向投递": "待投递",
+    "暂不报考": "不报考",
+    "不报": "不报考",
+}
+
+
+def _normalize_status_alias(status: Optional[str]) -> Optional[str]:
+    if status is None:
+        return None
+    s = str(status).strip()
+    return _STATUS_ALIASES.get(s, s)
+
+
 def _sync_after_write(conn: sqlite3.Connection, data_dir: Optional[Path], **action_kwargs: Any) -> None:
     if data_dir is None:
         return
@@ -719,7 +733,8 @@ def update_job(
         "note": row["note"],
     }
 
-    next_status = str(status) if status is not None and status != "" else row["status"]
+    norm_status = _normalize_status_alias(status)
+    next_status = norm_status if norm_status else row["status"]
     next_decision = str(decision) if decision is not None and decision != "" else row["decision"]
     next_apply = str(apply_status) if apply_status is not None and apply_status != "" else row["apply_status"]
     next_verdict = str(verdict) if verdict is not None and verdict != "" else row["verdict"]
@@ -737,7 +752,7 @@ def update_job(
             "该岗位已标记为「已报名」，回退为非已报状态将撤销报名记录；如确认撤销请传 confirm_reset_applied=true，若流程已结束建议改为「未通过·已结束」"
         )
 
-    status_changed = status is not None and status != "" and status != row["status"]
+    status_changed = bool(norm_status) and norm_status != row["status"]
     decision_changed = decision is not None and decision != "" and decision != row["decision"]
     verdict_changed = verdict is not None and verdict != "" and verdict != row["verdict"]
     if decision_changed and not status_changed:
@@ -860,7 +875,9 @@ def add_manual_job(
     if not uname or not tname:
         raise ValueError("单位名称和岗位名称不能为空")
     safe_url = _validate_http_url(source_url, "source_url")
-    st, dec, app, vd = _normalize_job_invariants(status, "未决策", "未报名", verdict, status_changed=True)
+    st, dec, app, vd = _normalize_job_invariants(
+        _normalize_status_alias(status) or "待我决策", "未决策", "未报名", verdict, status_changed=True
+    )
     jkey = make_key("job", uname, tname, safe_url)
     rec = {
         "job_key": jkey,
@@ -926,6 +943,8 @@ def decide_job(
             status = "待核实" if row["verdict"] == "待核实" else "待我决策"
         else:
             status = row["status"]
+    else:
+        status = _normalize_status_alias(status)
 
     if decision not in registry["enums"]["jobs.decision"]:
         raise ValueError(f"非法 decision: {decision}")
@@ -1001,23 +1020,27 @@ def apply_unit(
     data_dir: Optional[Path] = None,
     actor: str = "human",
     event_id: str = "",
+    refresh_dashboard: bool = True,
 ) -> Dict[str, Any]:
     ts = now_iso()
     uname = unit_name.strip()
-    if job_key:
-        jrow = conn.execute("SELECT * FROM jobs WHERE job_key = ?", (job_key,)).fetchone()
-        if jrow:
-            if not uname:
-                uname = jrow["unit"]
-            next_vd = "可能符合" if jrow["verdict"] == "待核实" else jrow["verdict"]
-            conn.execute(
-                "UPDATE jobs SET apply_status = '已报名', decision = '已决策·报', status = '已投递·等通知', verdict = ?, updated_at = ? WHERE job_key = ?",
-                (next_vd, ts, job_key),
-            )
-            conn.execute(
-                "INSERT INTO job_status_history (job_key, from_status, to_status, decision, changed_at, note) VALUES (?, ?, '已投递·等通知', '已决策·报', ?, ?)",
-                (job_key, jrow["status"], ts, note or f"标记已报名:{uname}"),
-            )
+    jrow = None
+    if job_key is not None and str(job_key).strip():
+        jk_clean = str(job_key).strip()
+        jrow = conn.execute("SELECT * FROM jobs WHERE job_key = ?", (jk_clean,)).fetchone()
+        if jrow is None:
+            raise KeyError(f"未找到岗位 {jk_clean}")
+        if not uname:
+            uname = jrow["unit"]
+        next_vd = "可能符合" if jrow["verdict"] == "待核实" else jrow["verdict"]
+        conn.execute(
+            "UPDATE jobs SET apply_status = '已报名', decision = '已决策·报', status = '已投递·等通知', verdict = ?, updated_at = ? WHERE job_key = ?",
+            (next_vd, ts, jk_clean),
+        )
+        conn.execute(
+            "INSERT INTO job_status_history (job_key, from_status, to_status, decision, changed_at, note) VALUES (?, ?, '已投递·等通知', '已决策·报', ?, ?)",
+            (jk_clean, jrow["status"], ts, note or f"标记已报名:{uname}"),
+        )
 
     if not uname:
         raise ValueError("必须提供 unit_name 或有效的 job_key")
@@ -1037,6 +1060,21 @@ def apply_unit(
         """,
         (ukey, uname, json.dumps(alias_list, ensure_ascii=False), today_str(), prog, note, ts),
     )
+    todo_ref = (jrow["job_key"] if jrow is not None else ukey)
+    todo_key = make_key("todo", "apply_followup", todo_ref)
+    todo_due = str(jrow["deadline"] or "") if jrow is not None else ""
+    todo_note = note or f"已投递追踪：{prog}"
+    conn.execute(
+        """
+        INSERT INTO todos_deadlines (todo_key, job_key, kind, title, due_at, status, note, updated_at)
+        VALUES (?, ?, '其他', ?, ?, '待处理', ?, ?)
+        ON CONFLICT(todo_key) DO UPDATE SET
+            due_at = CASE WHEN excluded.due_at != '' THEN excluded.due_at ELSE todos_deadlines.due_at END,
+            note = CASE WHEN excluded.note != '' THEN excluded.note ELSE todos_deadlines.note END,
+            updated_at = excluded.updated_at
+        """,
+        (todo_key, jrow["job_key"] if jrow is not None else "", f"跟进「{uname}」笔面试与进度通知", todo_due, todo_note, ts),
+    )
     conn.commit()
     _sync_after_write(
         conn, data_dir,
@@ -1046,7 +1084,33 @@ def apply_unit(
         before=None, after={"latest_progress": prog, "aliases": alias_list},
         note=note, event_id=event_id,
     )
-    return {"ok": True, "unit_key": ukey, "unit_name": uname, "aliases": alias_list, "latest_progress": prog}
+    dashboard_refreshed = False
+    if data_dir is not None and refresh_dashboard:
+        vs_mode = "auto"
+        sched_p = data_dir / "config" / "schedule.yaml"
+        if sched_p.is_file():
+            try:
+                scfg = load_yaml(sched_p)
+                if isinstance(scfg, dict):
+                    vs_mode = str((scfg.get("visual_space") or {}).get("mode") or "auto").strip().lower()
+            except Exception:
+                pass
+        if vs_mode != "agent_space":
+            try:
+                import render_report
+                render_report.render_dashboard_only(data_dir)
+                dashboard_refreshed = True
+            except Exception:
+                dashboard_refreshed = False
+    return {
+        "ok": True,
+        "unit_key": ukey,
+        "unit_name": uname,
+        "aliases": alias_list,
+        "latest_progress": prog,
+        "todo_key": todo_key,
+        "dashboard_refreshed": dashboard_refreshed,
+    }
 
 
 def update_applied_unit(
@@ -1507,7 +1571,7 @@ def _check_resume_readiness(resume_data: Dict[str, Any]) -> Tuple[bool, List[str
 
 
 def _safe_md_cell_apply(val: Any) -> str:
-    s = str(val if val is not None else "").replace("\r", " ").replace("\n", " ").replace("|", "\\|").strip()
+    s = str(val if val is not None else "").replace("\r", " ").replace("\n", " ").replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;").strip()
     return (s + " ") if s.endswith("\\") else (s or "-")
 
 
@@ -1519,6 +1583,29 @@ def _safe_md_link_apply(url: Any) -> str:
     return f"[官方原文]({safe})"
 
 
+def _clean_single_line(val: Any) -> str:
+    s = re.sub(r"[\x00-\x1f\x7f]+", " ", str(val if val is not None else ""))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _safe_heading_text(val: Any) -> str:
+    return _clean_single_line(val).replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _safe_shell_arg(val: str) -> str:
+    import shlex
+    cleaned = _clean_single_line(val)
+    if any(ch in cleaned for ch in ('"', "$", "`", "\\", "&", "|", "'", ";", "(", ")")):
+        return shlex.quote(cleaned)
+    return f'"{cleaned}"'
+
+
+def _fenced_block(content: str, lang: str = "text") -> List[str]:
+    runs = [len(m.group(0)) for m in re.finditer(r"`+", content)]
+    fence = "`" * max(3, (max(runs) + 1) if runs else 3)
+    return [f"{fence}{lang}", content, fence]
+
+
 def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optional[str] = None) -> Dict[str, Any]:
     """为「待投递」队列或指定岗位生成安全投递核对稿与 Meta Muse 网申指令（严格校验 L3 隐私）。"""
     import privacy_guard
@@ -1528,10 +1615,19 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
     if rp_path.is_file():
         raw_rp = rp_path.read_text(encoding="utf-8")
         hits = privacy_guard.check_text(raw_rp)
+        compact_rp = re.sub(r"[\r\n]+", "", raw_rp)
+        if not hits and compact_rp != raw_rp:
+            hits = privacy_guard.check_text(compact_rp)
         if hits:
             raise ValueError(f"apply-kit/resume_profile.yaml 检测到 L3 极密隐私信息，已拒绝读取：{hits}")
-        loaded = load_yaml(rp_path)
+        try:
+            loaded = load_yaml(rp_path)
+        except Exception as exc:
+            raise ValueError(f"解析 apply-kit/resume_profile.yaml 失败: {exc}")
         if isinstance(loaded, dict):
+            struct_hits = privacy_guard.scan_structure_for_l3(loaded)
+            if struct_hits:
+                raise ValueError(f"apply-kit/resume_profile.yaml 检测到 L3 极密隐私信息，已拒绝读取：{struct_hits}")
             resume_data = loaded
     resume_ready, missing_sections = _check_resume_readiness(resume_data)
 
@@ -1582,12 +1678,15 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
 
     unit_name = str(job.get("unit") or "")
     title = str(job.get("title") or "")
+    unit_inline = _clean_single_line(unit_name)
+    title_inline = _clean_single_line(title)
+    script_abs = str(Path(__file__).resolve())
     post_submit_cmd = (
-        f'python scripts/hub_cli.py --data-dir "{data_dir}" apply "{unit_name}" '
-        f'--job-key {jk} --note "已人工终审提交"'
+        f"python {_safe_shell_arg(script_abs)} --data-dir {_safe_shell_arg(str(data_dir))} "
+        f'apply --job-key {jk} --note "已人工终审提交"'
     )
     muse_prompt = (
-        f"请帮我准备投递「{unit_name} · {title}」（job_key: {jk}）。"
+        f"请帮我准备投递「{unit_inline} · {title_inline}」（job_key: {jk}）。"
         f"{('官方链接：' + safe_url + '。') if safe_url else ''}"
         "请先核对是否过期或已报过名，再结合 JD 给出 L2 简历微调建议和开放题草稿，"
         "然后用你的安全浏览器打开官方页面帮我填写已授权的基础与经历信息。"
@@ -1596,7 +1695,7 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
     )
 
     lines = [
-        f"# 投递核对与填表草稿 · {unit_name} — {title}",
+        f"# 投递核对与填表草稿 · {_safe_heading_text(unit_name)} — {_safe_heading_text(title)}",
         "",
         f"> 生成时间：{now_iso()} ｜ job_key：`{jk}`",
         "",
@@ -1627,11 +1726,17 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
 
     basics = resume_data.get("basics_l2") if isinstance(resume_data.get("basics_l2"), dict) else {}
     if basics:
+        if str(basics.get("display_alias") or "").strip():
+            lines.append(f"- **脱敏称呼**：{_clean_single_line(basics['display_alias'])}")
         lines.append(f"- **目标方向 / 城市**：{', '.join(str(x) for x in (basics.get('target_roles') or []) if x) or '-'} / {', '.join(str(x) for x in (basics.get('target_cities') or []) if x) or '-'}")
         lines.append(f"- **到岗时间 / 身份**：{basics.get('available_date') or '-'} / {basics.get('work_authorization') or '-'}")
+        if str(basics.get("salary_expectation") or "").strip():
+            lines.append(f"- **期望薪资**：{_clean_single_line(basics['salary_expectation'])}")
     for e in resume_data.get("education") or []:
         if isinstance(e, dict) and any(str(e.get(k) or "").strip() for k in ("school_tier", "degree", "major")):
-            lines.append(f"- **教育**：{e.get('start_ym') or ''}~{e.get('end_ym') or ''} ｜ {e.get('school_tier') or '-'} · {e.get('degree') or '-'} · {e.get('major') or '-'}（{e.get('gpa_or_rank') or '-'}）")
+            kc = str(e.get("key_courses") or "").strip()
+            kc_sfx = f" ｜ 核心课程：{_clean_single_line(kc)}" if kc else ""
+            lines.append(f"- **教育**：{e.get('start_ym') or ''}~{e.get('end_ym') or ''} ｜ {e.get('school_tier') or '-'} · {e.get('degree') or '-'} · {e.get('major') or '-'}（{e.get('gpa_or_rank') or '-'}）{kc_sfx}")
     for x in resume_data.get("experiences") or []:
         if isinstance(x, dict) and (str(x.get("role") or "").strip() or x.get("highlights")):
             lines.append(f"- **经历**：{x.get('start_ym') or ''}~{x.get('end_ym') or ''} ｜ {x.get('org_type') or '-'} · {x.get('role') or '-'}")
@@ -1661,6 +1766,22 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
             if qv:
                 lines.append(f"- **{qlbl}**：{qv}")
 
+    resume_files_out: List[Dict[str, str]] = []
+    for rf in resume_data.get("resume_files") or []:
+        if isinstance(rf, dict) and any(str(rf.get(k) or "").strip() for k in ("filename", "focus", "storage_hint")):
+            resume_files_out.append({
+                "version": _clean_single_line(rf.get("version") or "v1"),
+                "filename": _clean_single_line(rf.get("filename") or ""),
+                "focus": _clean_single_line(rf.get("focus") or ""),
+                "storage_hint": _clean_single_line(rf.get("storage_hint") or ""),
+            })
+    if resume_files_out:
+        lines.extend(["", "### 可选简历附件版本（resume_files）", ""])
+        for rf in resume_files_out:
+            lines.append(
+                f"- **{rf['version']}**：{rf['filename'] or '（未填文件名）'} ｜ 适用方向：{rf['focus'] or '-'} ｜ 存放提示：{rf['storage_hint'] or '-'}"
+            )
+
     lines.extend([
         "",
         "## 三、L3 极密字段现场填写清单（严禁写入仓库 / 公开空间 / 聊天长记忆）",
@@ -1682,15 +1803,11 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
         "",
         "## 五、发给 Meta Muse / 浏览器 Agent 的安全网申指令",
         "",
-        "```text",
-        muse_prompt,
-        "```",
+        *_fenced_block(muse_prompt, "text"),
         "",
         "## 六、投递完成后的闭环命令",
         "",
-        "```bash",
-        post_submit_cmd,
-        "```",
+        *_fenced_block(post_submit_cmd, "bash"),
         "",
     ])
 
@@ -1708,6 +1825,7 @@ def prepare_application(conn: sqlite3.Connection, data_dir: Path, job_key: Optio
         "source_url": safe_url,
         "draft_path": str(draft_path),
         "resume_profile_path": str(rp_path),
+        "resume_files": resume_files_out,
         "resume_ready": resume_ready,
         "missing_resume_sections": missing_sections,
         "expired_warning": expired_warning,
@@ -1940,6 +2058,9 @@ def main() -> int:
         if args.cmd == "prune":
             print(json.dumps(prune_workspace(data_dir, conn, args.attachment_days, args.ledger_days), ensure_ascii=False, indent=2))
             return 0
+    except (ValueError, KeyError, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
+        return 2
     finally:
         conn.close()
     return 0

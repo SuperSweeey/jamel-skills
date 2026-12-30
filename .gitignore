@@ -11,6 +11,11 @@ material-search-assistant/**/__pycache__/
 material-search-assistant/**/*.pyc
 job-radar/**/__pycache__/
 job-radar/**/*.pyc
+job-radar/.env
 job-radar-data/
 **/private-local/
+**/apply-kit/
+**/resume_profile.yaml
+**/profile.yaml
+**/USER_SYNC.md
 **/*.db

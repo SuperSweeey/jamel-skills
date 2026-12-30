@@ -14,6 +14,10 @@
      `python "{{SKILL_DIR}}/scripts/human_relay.py" --data-dir "{{DATA_DIR}}" close-pending --shift {{SHIFT}}`
 4. 执行班次清队硬校验（退出码非 0 严禁宣称成功）：
    `python "{{SKILL_DIR}}/scripts/verify_shift.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
-5. 生成本班次巡检摘要与最新全交互静态看板 `reports/dashboard.html`：
-   `python "{{SKILL_DIR}}/scripts/render_report.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
-6. 向用户交付简洁的每日巡检摘要（包含当日采集指标、岗位状态分布与待决策队列），并附上全交互静态看板路径 `{{DATA_DIR}}/reports/dashboard.html`（以及交互空间启动命令 `python "{{SKILL_DIR}}/scripts/hub_cli.py" --data-dir "{{DATA_DIR}}" serve`）。
+5. 按当前宿主运行模式刷新可视化空间 / 归档报告：
+   - **Mode M（Meta Muse 原生空间）**：跳过生成桌面 `.html` 文件与本地服务启动命令，直接同步更新私有 Muse Space「岗位数据中枢」（`job-radar-hub`）中的 `jobs`、`crawl_ledger`、`shift_reports` 与 `todos_deadlines`；
+   - **桌面端 Mode A / B / C**：执行以下脚本生成本班次巡检摘要与全交互静态看板 `reports/dashboard.html`：
+     `python "{{SKILL_DIR}}/scripts/render_report.py" --data-dir "{{DATA_DIR}}" --shift {{SHIFT}}`
+6. 向用户交付简洁的每日巡检摘要（包含当日采集指标、岗位状态分布与待决策队列；如无新增符合/重点亲检/临期提醒则保持静默或一行报平安）：
+   - **Mode M（Meta Muse）**：仅附私人空间「岗位数据中枢」查看入口（**严禁输出本地 `dashboard.html` 路径或 `hub_cli.py serve` 命令**）；
+   - **桌面端 Mode A / B / C**：附上全交互静态看板路径 `{{DATA_DIR}}/reports/dashboard.html`（以及交互空间启动命令 `python "{{SKILL_DIR}}/scripts/hub_cli.py" --data-dir "{{DATA_DIR}}" serve`）。

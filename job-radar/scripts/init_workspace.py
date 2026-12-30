@@ -218,19 +218,17 @@ def init_workspace(data_dir: Path, answers: Dict[str, Any], *, force: bool = Fal
     if isinstance(answers.get("resume_profile"), dict):
         resume_profile = _deep_merge(resume_profile, answers["resume_profile"])
 
-    all_input_text = json.dumps(
+    hits = privacy_guard.scan_structure_for_l3(
         {
             "profile": profile,
             "weapons": weapons,
             "schedule": schedule,
             "resume_profile": resume_profile,
             "custom_sources": answers.get("custom_sources") or [],
-        },
-        ensure_ascii=False,
+        }
     )
-    hits = privacy_guard.check_text(all_input_text)
     if hits:
-        raise ValueError(f"检测到 L3 极密隐私信息（如身份证/手机号/密钥），已拒绝写入配置：{hits}")
+        raise ValueError(f"检测到 L3 极密隐私信息（如身份证/手机号/邮箱/密钥），已拒绝写入配置：{hits}")
 
     for sub in ("config", "data", "data/attachments", "co-manage", "apply-kit", "apply-kit/drafts", "reports", "reports/shifts", "reports/queues"):
         (data_dir / sub).mkdir(parents=True, exist_ok=True)
@@ -242,8 +240,12 @@ def init_workspace(data_dir: Path, answers: Dict[str, Any], *, force: bool = Fal
             "data/\n"
             "co-manage/\n"
             "reports/\n"
+            "config/profile.yaml\n"
+            "apply-kit/\n"
+            "apply-kit/resume_profile.yaml\n"
             "apply-kit/drafts/\n"
             "USER_SYNC.md\n"
+            ".env\n"
             "*.db\n"
             "*.enc\n"
             "*.age\n"
@@ -376,14 +378,19 @@ def init_workspace(data_dir: Path, answers: Dict[str, Any], *, force: bool = Fal
     except Exception:
         pass
 
-    launchers = _write_launchers(data_dir)
-
-    dashboard_path = data_dir / "reports" / "dashboard.html"
-    try:
-        import render_report  # type: ignore
-        render_report.render_dashboard_only(data_dir)
-    except Exception:
-        pass
+    vs_mode = str((schedule.get("visual_space") or {}).get("mode") or "auto").strip().lower()
+    if vs_mode == "agent_space":
+        launchers = {"windows_launcher": "", "unix_launcher": ""}
+        dashboard_path_str = ""
+    else:
+        launchers = _write_launchers(data_dir)
+        dashboard_path = data_dir / "reports" / "dashboard.html"
+        dashboard_path_str = str(dashboard_path)
+        try:
+            import render_report  # type: ignore
+            render_report.render_dashboard_only(data_dir)
+        except Exception:
+            pass
 
     return {
         "ok": True,
@@ -395,7 +402,7 @@ def init_workspace(data_dir: Path, answers: Dict[str, Any], *, force: bool = Fal
         "resume_profile_path": str(resume_profile_path),
         "launcher_path": launchers["windows_launcher"],
         "unix_launcher_path": launchers["unix_launcher"],
-        "dashboard_path": str(dashboard_path),
+        "dashboard_path": dashboard_path_str,
     }
 
 

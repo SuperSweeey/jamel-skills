@@ -1,14 +1,15 @@
 # 跨 Agent 能力分流与无电脑 / 无浏览器降级方案
 
-不同用户的 AI Agent 权限差距很大。为确保 **Job Radar 在任何 Agent 里都能跑通、不卡死、不编造**，Agent 在开始任务前必须先完成自我能力判定，并进入对应的运行模式（Mode A–D）。
+不同用户的 AI Agent 权限差距很大。为确保 **Job Radar 在任何 Agent 里都能跑通、不卡死、不编造**，Agent 在开始任务前必须先完成自我能力判定，并进入对应的运行模式（Mode M + Mode A–D）。
 
 ---
 
-## 一、4 种运行模式自动判定表
+## 一、5 种运行模式自动判定表
 
 | 运行模式 | 你当前的工具权限 | 典型宿主举例 | 执行路径 |
 | :--- | :--- | :--- | :--- |
-| **Mode A · 全能型** | 可跑 Python/Shell + 可联网 + 有浏览器/MCP + 可设定时 | Meta Muse、Antigravity、配齐 MCP 的 OpenClaw | 全量 T1→T4 流水线 + SQLite + 静态 `dashboard.html` + 原生/OS 定时 |
+| **Mode M · 原生可视化空间型** | 支持持久化全栈 Space、安全云浏览器、`Always Ask` / `Take control`、原生 Cron/`/loop` | **Meta Muse**（详参 [muse-native-integration.md](./muse-native-integration.md)） | 直接构建私有 Muse Space「岗位数据中枢」（`job-radar-hub`）+ 原生定时 + 安全网申闭环（**严禁交付本地静态 `dashboard.html`、`.bat`/`.command` 或 OS 定时**） |
+| **Mode A · 桌面全能型** | 可跑 Python/Shell + 可联网 + 有浏览器/MCP + 可设定时（无原生消费级 Space） | Antigravity、配齐 MCP 的 OpenClaw | 全量 T1→T4 流水线 + SQLite + 静态 `dashboard.html` / 本地 `hub_web.py` + 原生/OS 定时 |
 | **Mode B · 有终端、无浏览器** | 可跑 Python/Shell + 可读写工作区，但**没有浏览器工具、不能操作桌面** | 默认 Claude Code、Codex、Gemini CLI、Cursor | T1 并发 + 内置 SPA JSON 抢救 + 可选 L1 代理 + 宿主 `WebSearch` 反查 + **`human_relay.py` 安全闭合队列 & 人机接力** |
 | **Mode C · 终端断网 / 受限沙箱** | 可跑 Python/Shell + 读写文件，但命令行无外网（宿主自身带 `WebFetch` / `WebSearch`）或无后台权限 | 断网容器、严格沙箱 CLI Agent | 宿主先用 `WebFetch` / `WebSearch` 拉取公告正文，再调用 `human_relay.py ingest-text` 喂入本地确定性预筛、SQLite 归档与静态 `dashboard.html` |
 | **Mode D · 纯对话、无电脑/无脚本权限** | **不能执行任何终端命令、不能写本地文件、不能操作浏览器** | 网页版 ChatGPT / Claude / DeepSeek / Kimi / 豆包 | **完全跳过 Python 命令**，启用下方「纯对话零脚本协议」，照样完成配置、联网/贴文严核与可保存归档表 |

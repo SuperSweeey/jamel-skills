@@ -179,14 +179,17 @@ def _parse_scalar(val: str) -> Any:
         return []
     if s == "{}":
         return {}
+    if (s.startswith("[") and not s.endswith("]")) or (s.startswith("{") and not s.endswith("}")):
+        raise ValueError(f"YAML 语法错误：未闭合的流式容器 {s!r}")
     if s.startswith("[") and s.endswith("]"):
         return [_parse_scalar(x) for x in _split_inline_items(s[1:-1])]
     if s.startswith("{") and s.endswith("}"):
         out: Dict[str, Any] = {}
         for pair in _split_inline_items(s[1:-1]):
-            if ":" in pair:
-                k, v = pair.split(":", 1)
-                out[str(_parse_scalar(k.strip()))] = _parse_scalar(v.strip())
+            if ":" not in pair:
+                raise ValueError(f"YAML 语法错误：非法映射项 {pair!r}")
+            k, v = pair.split(":", 1)
+            out[str(_parse_scalar(k.strip()))] = _parse_scalar(v.strip())
         return out
     if (s.startswith('"') and s.endswith('"')) or (s.startswith("'") and s.endswith("'")):
         inner = s[1:-1]
@@ -313,9 +316,10 @@ def _parse_yaml_block(lines: List[Tuple[int, str]], idx: int, indent: int) -> Tu
             break
         kv = _split_kv(lt)
         if kv is None:
-            idx += 1
-            continue
+            raise ValueError(f"YAML 语法错误：无法解析的行 {lt!r}")
         k, v = kv
+        if not str(k).strip():
+            raise ValueError(f"YAML 语法错误：映射键名不能为空（行 {lt!r}）")
         if v == "":
             idx += 1
             if idx < len(lines) and (
@@ -373,7 +377,10 @@ def loads_yaml_fallback(text: str) -> Any:
         no_comment = _strip_yaml_comment(raw_line)
         if not no_comment.strip():
             continue
-        indent = len(no_comment) - len(no_comment.lstrip(" "))
+        leading = no_comment[: len(no_comment) - len(no_comment.lstrip(" \t"))]
+        if "\t" in leading:
+            raise ValueError(f"YAML 语法错误：缩进不能使用 Tab（行 {raw_line.strip()!r}）")
+        indent = len(leading)
         cleaned.append((indent, no_comment.strip()))
     if not cleaned:
         return {}

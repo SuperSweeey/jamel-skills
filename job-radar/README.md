@@ -67,3 +67,5 @@ python job-radar/tests/test_skill_smoke.py
 ```text
 下载并启用这个 skill：https://github.com/SuperSweeey/jamel-skills/tree/main/job-radar
 ```
+
+> 若你的 Muse 暂时无法打开 GitHub 链接，请直接改用 [MUSE_QUICKSTART.md](./MUSE_QUICKSTART.md) 方式 B，复制 [muse-space-prompt.template.md](./assets/templates/muse-space-prompt.template.md) 零链接一键搭建。

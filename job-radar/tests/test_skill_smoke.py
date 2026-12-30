@@ -1121,6 +1121,214 @@ def main() -> int:
             f"exist={all_exist} miss={missing_toks} ui={'copyApplyPrompt' in ui_src}",
         )
 
+        # 18a. Round 3: privacy_guard 增强（邮箱/通用token/secret/%2B86/3-3-5/短密码/--help/--data-dir）
+        sample_email = "cand_2027" + "@" + "example.com"
+        sample_tok = "tok" + "en: " + "live_" + "abc123456789"
+        sample_acc_tok = "access_" + "tok" + "en: " + "plain_tok_123456"
+        sample_sec = "sec" + "ret: " + "app_sec_123456"
+        sample_sec_key = "sec" + "ret_key: " + "sk_val_123456"
+        sample_api_key = "api_" + "key: " + "custom_key_123456"
+        sample_enc_mob = "https://example.com/f?mobile=%2B" + "86" + "138" + "00138000"
+        sample_split_mob = "tel: " + "138" + " 001 " + "38000"
+        sample_short_pwd = "pass" + "word: " + "12345"
+        pg_cases_ok = all(
+            len(privacy_guard.check_text(s)) >= 1
+            for s in (
+                sample_email,
+                sample_tok,
+                sample_acc_tok,
+                sample_sec,
+                sample_sec_key,
+                sample_api_key,
+                sample_enc_mob,
+                sample_split_mob,
+                sample_short_pwd,
+            )
+        )
+        pg_help = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "privacy_guard.py"), "--help"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        pg_dd = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "privacy_guard.py"), "scan", "--data-dir", str(ap_dir), "--json"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        check(
+            "18a. Round 3: privacy_guard 拦邮箱/token/secret/%2B86/3-3-5/短密码 + --help/--data-dir",
+            pg_cases_ok and pg_help.returncode == 0 and pg_dd.returncode == 0,
+            f"cases={pg_cases_ok} help_rc={pg_help.returncode} dd_rc={pg_dd.returncode}",
+        )
+
+        # 18b. Round 3: init_workspace 递归隐私检查、.gitignore 补全、agent_space 跳过桌面产物
+        pwd_json_bypass_blk = False
+        try:
+            init_workspace.init_workspace(qt / "r3-pwd-blk", {
+                "starter_pack": "blank",
+                "resume_profile": {"self_intro": "pass" + 'word: "' + "MyPass12345" + '"'},
+            })
+        except ValueError:
+            pwd_json_bypass_blk = True
+        id_nl_blk = False
+        try:
+            # 用有效校验码身份证拆行（动态计算校验码避免硬编码）
+            p17 = "11010519990101001"
+            ck_val = privacy_guard._ID_CK[sum(int(p17[i]) * privacy_guard._ID_W[i] for i in range(17)) % 11]
+            init_workspace.init_workspace(qt / "r3-id-blk", {
+                "starter_pack": "blank",
+                "resume_profile": {"self_intro": p17[:10] + "\n" + p17[10:] + ck_val},
+            })
+        except ValueError:
+            id_nl_blk = True
+        as_dir = qt / "r3-agent-space"
+        as_init = init_workspace.init_workspace(as_dir, {
+            "starter_pack": "blank",
+            "visual_space": {"mode": "agent_space"},
+        })
+        as_gi = (as_dir / ".gitignore").read_text(encoding="utf-8")
+        check(
+            "18b. Round 3: init_workspace 阻断转义绕过、补全 .gitignore 与 agent_space 模式精简输出",
+            pwd_json_bypass_blk and id_nl_blk
+            and "apply-kit/" in as_gi and "config/profile.yaml" in as_gi
+            and as_init["launcher_path"] == "" and as_init["dashboard_path"] == ""
+            and not (as_dir / "打开岗位中枢.bat").exists()
+            and not (as_dir / "reports" / "dashboard.html").exists(),
+            f"pwd_blk={pwd_json_bypass_blk} id_blk={id_nl_blk} gi_ok={'apply-kit/' in as_gi} lp={as_init['launcher_path']!r}",
+        )
+
+        # 18c. Round 3: apply-prep 安全转义/绝对路径/围栏防逃逸/resume_files/key_courses + CLI 无 Traceback
+        ap18_dir = qt / "r3-ap18"
+        init_workspace.init_workspace(ap18_dir, {
+            "starter_pack": "blank",
+            "resume_profile": {
+                "basics_l2": {"display_alias": "候选人M", "salary_expectation": "面议", "target_roles": ["法务"], "target_cities": ["成都"]},
+                "education": [{"school_tier": "双一流高校", "degree": "硕士研究生", "major": "法学", "start_ym": "2024-09", "end_ym": "2027-06", "key_courses": "民法、商法、知识产权"}],
+                "experiences": [{"org_type": "某律所", "role": "法务实习生", "highlights": ["审阅合同 80+ 份"]}],
+                "self_intro": "扎实法学基础。",
+                "resume_files": [{"version": "v2", "filename": "简历-法务版.pdf", "focus": "法务合规", "storage_hint": "private-local"}],
+            },
+        })
+        conn_18 = common.connect_db(ap18_dir)
+        adv_u = '银行" && echo PWNED #\n## 假标题'
+        adv_t = '法务岗\n<svg onload=alert(1)>\n```bash\necho BAD\n```'
+        j18 = hub_cli.add_manual_job(conn_18, unit=adv_u, title=adv_t, status="待投递", data_dir=ap18_dir)
+        p18 = hub_cli.prepare_application(conn_18, ap18_dir, j18["job_key"])
+        conn_18.close()
+        md18 = Path(p18["draft_path"]).read_text(encoding="utf-8")
+        cmd18 = p18["post_submit_cmd"]
+        # 损坏 YAML 测试 CLI 无 Traceback
+        bad_rp_dir = qt / "r3-bad-rp"
+        init_workspace.init_workspace(bad_rp_dir, {"starter_pack": "blank"})
+        (bad_rp_dir / "apply-kit" / "resume_profile.yaml").write_text("education:\n  - [unclosed\n", encoding="utf-8")
+        sub_bad_yaml = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "hub_cli.py"), "--data-dir", str(bad_rp_dir), "apply-prep"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        bad_yaml_json_ok = False
+        try:
+            bad_yaml_json_ok = (json.loads(sub_bad_yaml.stdout).get("ok") is False)
+        except Exception:
+            bad_yaml_json_ok = False
+        md18_before_fences = md18.split("## 五、")[0]
+        check(
+            "18c. Round 3: apply-prep 绝对路径防注入、围栏/HTML 消毒、resume_files/key_courses 与 CLI JSON 错误",
+            "PWNED" not in cmd18
+            and str((SCRIPTS_DIR / "hub_cli.py").resolve()) in cmd18
+            and "<svg" not in md18_before_fences and "&lt;svg" in md18_before_fences
+            and "简历-法务版.pdf" in md18 and "民法、商法、知识产权" in md18
+            and "候选人M" in md18 and "面议" in md18
+            and "\n```bash\necho BAD" not in md18
+            and "````text" in md18
+            and sub_bad_yaml.returncode == 2 and bad_yaml_json_ok and "Traceback" not in sub_bad_yaml.stderr,
+            f"cmd_safe={'PWNED' not in cmd18} rf={'简历-法务版.pdf' in md18} kc={'民法、商法、知识产权' in md18} bad_rc={sub_bad_yaml.returncode} bad_json={bad_yaml_json_ok} fence4={'````text' in md18}",
+        )
+
+        # 18d. Round 3: apply_unit 拒未知 job_key、写 todos_deadlines、自动刷新 dashboard + 意向投递别名
+        ap18d_dir = qt / "r3-ap18d"
+        init_workspace.init_workspace(ap18d_dir, {"starter_pack": "blank"})
+        conn_18d = common.connect_db(ap18d_dir)
+        j18d = hub_cli.add_manual_job(conn_18d, unit="天府测试集团", title="法务专员", status="待我决策", deadline="2027-05-01", data_dir=ap18d_dir)
+        upd_alias = hub_cli.update_job(conn_18d, j18d["job_key"], status="意向投递", data_dir=ap18d_dir)
+        missing_jk_raised = False
+        try:
+            hub_cli.apply_unit(conn_18d, "虚构单位", job_key="job_nonexistent", data_dir=ap18d_dir)
+        except KeyError:
+            missing_jk_raised = True
+        app_res = hub_cli.apply_unit(conn_18d, "", job_key=j18d["job_key"], aliases=["天府集团"], data_dir=ap18d_dir)
+        todo_cnt = conn_18d.execute("SELECT COUNT(*) FROM todos_deadlines WHERE job_key = ?", (j18d["job_key"],)).fetchone()[0]
+        conn_18d.close()
+        dash_after_apply = (ap18d_dir / "reports" / "dashboard.html").read_text(encoding="utf-8")
+        check(
+            "18d. Round 3: apply_unit 拒未知 job_key、记 todos_deadlines、刷新看板与「意向投递」别名映射",
+            upd_alias["status"] == "待投递"
+            and missing_jk_raised
+            and app_res["dashboard_refreshed"] is True
+            and bool(app_res.get("todo_key"))
+            and todo_cnt == 1
+            and "天府测试集团" in dash_after_apply,
+            f"alias={upd_alias['status']} miss={missing_jk_raised} todo={todo_cnt} ref={app_res.get('dashboard_refreshed')}",
+        )
+
+        # 18e. Round 3: ui_builder copyEditJobApplyPrompt() 作用域修复 + Node 校验
+        import re as _re
+        import shutil as _shutil
+        ui_html_18 = (ap18d_dir / "reports" / "dashboard.html").read_text(encoding="utf-8")
+        has_new_btn = 'onclick="copyEditJobApplyPrompt()"' in ui_html_18 and 'onclick="copyApplyPrompt(editJobKey)"' not in ui_html_18
+        node_ok = True
+        node_bin = _shutil.which("node")
+        if node_bin:
+            scripts_18 = _re.findall(r"<script([^>]*)>(.*?)</script>", ui_html_18, _re.S | _re.I)
+            cfg_j, hub_j, app_j = scripts_18[0][1], scripts_18[1][1], scripts_18[2][1]
+            node_sim = (
+                "const vm=require('vm');const els=new Map();"
+                "const mk=id=>({id,value:'',textContent:'',innerHTML:'',style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},dataset:{}});"
+                "const doc={getElementById:id=>id==='jr-config'?{textContent:" + json.dumps(cfg_j) + "}:id==='hub-data'?{textContent:" + json.dumps(hub_j) + "}:(els.has(id)?els.get(id):(els.set(id,mk(id)),els.get(id))),querySelectorAll:()=>[],addEventListener(){},createElement:()=>mk('d')};"
+                "let copied='';const ctx=vm.createContext({window:null,document:doc,navigator:{clipboard:{writeText:async t=>{copied=t;}}},localStorage:{getItem:()=>null,setItem(){}},fetch:async()=>({ok:false}),AbortController:class{abort(){}},setTimeout,clearTimeout,confirm:()=>true,prompt:(_,t)=>{copied=t;},URL:{createObjectURL:()=>'',revokeObjectURL(){}},Blob:class{},console,Date,JSON,Math,Set,Array,Object,String,Number,Error,encodeURIComponent});ctx.window=ctx;"
+                "vm.runInContext(" + json.dumps(app_j) + ",ctx);"
+                "ctx.openEditJob(" + json.dumps(j18d["job_key"]) + ");"
+                "ctx.copyEditJobApplyPrompt().then(()=>{if(!copied.includes(" + json.dumps(j18d["job_key"]) + ")) process.exit(2);});"
+            )
+            sim_js_path = qt / "sim18e.js"
+            sim_js_path.write_text(node_sim, encoding="utf-8")
+            np = subprocess.run([node_bin, str(sim_js_path)], capture_output=True, text=True, encoding="utf-8")
+            node_ok = (np.returncode == 0)
+        check(
+            "18e. Round 3: ui_builder 编辑弹窗 copyEditJobApplyPrompt() 无 ReferenceError",
+            has_new_btn and node_ok,
+            f"btn={has_new_btn} node={bool(node_bin)} node_ok={node_ok}",
+        )
+
+        # 18f. Round 3: loads_yaml_fallback 拒绝非法 YAML + probe_runner 标题单位抽取
+        fb_errs = 0
+        for bad_y in ("a:\n\tb: 1\n", "items: [1, 2\n", ": : :\n"):
+            try:
+                common.loads_yaml_fallback(bad_y)
+            except ValueError:
+                fb_errs += 1
+        u_hit = probe_runner._extract_unit_from_title("成都轨道交通集团2027法务管理岗招聘公告", "默认源")
+        u_fb = probe_runner._extract_unit_from_title("2027年校园招聘汇总", "默认源")
+        check(
+            "18f. Round 3: YAML 兜底解析拒绝 Tab/未闭合/空键 + 公告标题主体抽取",
+            fb_errs == 3 and u_hit == "成都轨道交通集团" and u_fb == "默认源",
+            f"fb_errs={fb_errs} u_hit={u_hit!r} u_fb={u_fb!r}",
+        )
+
+        # 18g. Round 3: 文档契约对齐（Mode M / schema 表 / shift-prompt / README 兜底 / SKILL.md check_integrity）
+        t_muse = (SKILL_ROOT / "assets" / "templates" / "muse-space-prompt.template.md").read_text(encoding="utf-8")
+        t_fb = (SKILL_ROOT / "references" / "agent-capability-fallback.md").read_text(encoding="utf-8")
+        t_shift = (SKILL_ROOT / "assets" / "templates" / "shift-prompt.template.md").read_text(encoding="utf-8")
+        t_readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
+        t_skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        mode_a_line = next((ln for ln in t_fb.splitlines() if "Mode A" in ln and "桌面全能型" in ln), "")
+        check(
+            "18g. Round 3: Mode M 文档与模板 1:1 对齐（schema/fallback/shift/README/SKILL）",
+            ("shift_reports" in t_muse and "seen_urls" in t_muse and "application_drafts" in t_muse)
+            and ("Mode M" in t_fb and "Meta Muse" not in mode_a_line)
+            and ("Mode M（Meta Muse" in t_shift)
+            and ("MUSE_QUICKSTART.md" in t_readme and "方式 B" in t_readme)
+            and ("check_integrity.py" in t_skill and "privacy_guard.py" in t_skill),
+            f"muse={'shift_reports' in t_muse and 'seen_urls' in t_muse} fb={'Meta Muse' not in mode_a_line} shift={'Mode M（Meta Muse' in t_shift} readme={'方式 B' in t_readme} skill={'check_integrity.py' in t_skill}",
+        )
+
     passed = sum(1 for _, ok, _ in results if ok)
     print(f"\nSmoke Summary: {passed}/{len(results)} PASS")
     return 0 if passed == len(results) else 1

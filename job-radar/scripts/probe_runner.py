@@ -892,6 +892,33 @@ def _screen_and_store_jobs(
     return matched, inspect_cnt, unverified_cnt
 
 
+_UNIT_TITLE_PREFIX_RE = re.compile(r"^(?:[【\[]\s*[^】\]]{1,20}\s*[】\]]\s*)+")
+_UNIT_TITLE_YEAR_RE = re.compile(r"^(?:关于\s*)?(?:20\d{2}\s*(?:届|年|年度)?\s*)?")
+_UNIT_TITLE_STOP_RE = re.compile(
+    r"(?:20\d{2}\s*(?:届|年|年度)?|校园招聘|社会招聘|公开招聘|人才招聘|春季招聘|秋季招聘|招聘|招录|校招|社招|笔试|面试|体检|考察|录用|公告|简章|通知|启事)"
+)
+_UNIT_SUFFIX_RE = re.compile(
+    r"(?:集团|有限责任公司|股份有限公司|有限公司|公司|银行|大学|学院|研究院|研究所|医院|中心|法院|检察院|委员会|办公厅|厅|局|办|政府|出版社|报社|协会|基金会|事务所|证券|保险|基金|分行|支行)$"
+)
+
+
+def _extract_unit_from_title(title: str, fallback_unit: str) -> str:
+    """从公告标题确定性抽取招聘主体单位名；无把握时回退信息源名称。"""
+    t = re.sub(r"\s+", " ", str(title or "")).strip()
+    if not t:
+        return fallback_unit
+    t = _UNIT_TITLE_PREFIX_RE.sub("", t)
+    t = _UNIT_TITLE_YEAR_RE.sub("", t)
+    m_stop = _UNIT_TITLE_STOP_RE.search(t)
+    if not m_stop:
+        return fallback_unit
+    cand = t[: m_stop.start()].strip(" -—·：:、，,（(《「")
+    cand = re.sub(r"\s+", "", cand)
+    if 2 <= len(cand) <= 30 and _UNIT_SUFFIX_RE.search(cand):
+        return cand
+    return fallback_unit
+
+
 def run_probe(data_dir: Path, shift: str, date_s: str, only_source: str = "") -> Dict[str, Any]:
     date_s = _safe_token(date_s, "date")
     shift = _safe_token(shift, "shift")
@@ -981,11 +1008,12 @@ def run_probe(data_dir: Path, shift: str, date_s: str, only_source: str = "") ->
             candidates: List[Dict[str, Any]] = list(att_jobs)
             for lk in new_links:
                 if lk.get("url") not in att_urls_done and not _is_attachment_url(lk.get("url") or ""):
+                    lk_title = lk.get("title") or "新招聘公告"
                     candidates.append({
-                        "unit": src["name"],
-                        "title": lk.get("title") or "新招聘公告",
+                        "unit": _extract_unit_from_title(lk_title, src["name"]),
+                        "title": lk_title,
                         "source_url": lk.get("url") or "",
-                        "text": lk.get("summary") or lk.get("title") or "",
+                        "text": lk.get("summary") or lk_title,
                     })
 
             matched, inspect_cnt, unverified_cnt = _screen_and_store_jobs(conn, candidates, src, profile, weapons_cfg, date_s=date_s)

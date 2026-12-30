@@ -112,6 +112,9 @@ metadata:
 6. **向用户交付结果并展示全交互静态看板**：
    - 简报所有数字**必须完全引用** `render_report.py` 输出，列出新增「明确符合」与「重点亲检」岗位（附专业原文与链接），如实点名阻塞源与人工接力链接（如有）；
    - 明确给出全交互静态看板路径 **`DATA_DIR/reports/dashboard.html`**（看板内置「待人工复核」标签页，可直接点开并显示）；若在允许运行本地服务的环境，可提示用 `python "<SKILL_DIR>/scripts/hub_cli.py" --data-dir "<DATA_DIR>" serve` 开启交互网页点选决策。
+7. **独立质检与隐私复核脚本（按需随时运行，不属于 `hub_cli.py` 子命令）**：
+   - 数据完整性与状态不变量校验：`python "<SKILL_DIR>/scripts/check_integrity.py" --data-dir "<DATA_DIR>"`
+   - 工作区 L3 极密隐私扫描：`python "<SKILL_DIR>/scripts/privacy_guard.py" scan --data-dir "<DATA_DIR>"`
 
 ---
 
